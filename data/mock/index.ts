@@ -498,3 +498,44 @@ export const dashboardStats: DashboardStats = {
   retentionRate: 92.1,
   facultyStudentRatio: "1:14",
 };
+
+/**
+ * Demo login credentials for testing
+ * All passwords are: <role>123
+ */
+export const demoCredentials = [
+  {
+    email: "admin@university.edu.pk",
+    password: "admin123",
+    role: "admin" as const,
+    redirect: "/dashboard/admin",
+    name: "Dr. Muhammad Ali (Admin)",
+    description: "Full access to all dashboards",
+  },
+  {
+    email: "faculty@university.edu.pk",
+    password: "faculty123",
+    role: "faculty" as const,
+    redirect: "/dashboard/faculty",
+    name: "Dr. Sarah Ahmed (Faculty)",
+    description: "Course management & grading",
+  },
+  {
+    email: "student@university.edu.pk",
+    password: "student123",
+    role: "student" as const,
+    redirect: "/dashboard/student",
+    name: "Ali Khan (Student)",
+    description: "Academic portal & grades",
+  },
+  {
+    email: "dept@university.edu.pk",
+    password: "dept123",
+    role: "department_head" as const,
+    redirect: "/dashboard/department/cs",
+    name: "Dr. Hassan Raza (Dept Head)",
+    description: "Department analytics & management",
+  },
+] as const;
+
+export type DemoCredential = typeof demoCredentials[number];
