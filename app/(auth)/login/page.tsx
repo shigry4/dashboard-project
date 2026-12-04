@@ -1,13 +1,15 @@
 "use client";
 
-import { useState, Suspense } from "react";
-import { useRouter } from "next/navigation";
+import { useState, Suspense, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { demoCredentials, type DemoCredential } from "@/data/mock";
 
-export default function LoginPage() {
+function LoginForm() {
   const mockUsers = demoCredentials;
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard/admin";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -16,9 +18,38 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(false);
 
+  // Check if already authenticated on mount
+  useEffect(() => {
+    const cookie = document.cookie
+      .split("; ")
+      .find((row) => row.startsWith("riphah_auth="));
+
+    if (cookie) {
+      try {
+        const authValue = decodeURIComponent(cookie.split("=")[1]);
+        const auth = JSON.parse(authValue);
+        if (auth?.role) {
+          // Already logged in, redirect to appropriate dashboard
+          const redirectMap: Record<string, string> = {
+            admin: "/dashboard/admin",
+            faculty: "/dashboard/faculty",
+            student: "/dashboard/student",
+            department_head: "/dashboard/department/cs",
+          };
+          const redirectUrl = redirectMap[auth.role] || "/dashboard/admin";
+          router.push(redirectUrl);
+          router.refresh();
+        }
+      } catch {
+        // Invalid cookie, ignore
+      }
+    }
+  }, [router]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setError(false);
 
     await new Promise((resolve) => setTimeout(resolve, 1500));
 
@@ -27,11 +58,10 @@ export default function LoginPage() {
     setIsLoading(false);
 
     if (user) {
-      // Set auth cookie (expires in 7 days for remember, session for not remember)
+      // Set auth cookie
       const cookieValue = JSON.stringify({ email: user.email, role: user.role });
       const expires = remember ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) : 0;
 
-      // Use document.cookie for client-side cookie setting
       document.cookie = `riphah_auth=${encodeURIComponent(cookieValue)}${expires ? `; expires=${expires.toUTCString()}` : ""}; path=/; SameSite=Lax${process.env.NODE_ENV === "production" ? "; Secure" : ""}`;
 
       router.push(user.redirect);
@@ -41,12 +71,17 @@ export default function LoginPage() {
     }
   };
 
-  const handleDemoLogin = (role: string) => {
+  const handleDemoLogin = async (role: string) => {
     const user = mockUsers.find((u) => u.role === role);
     if (user) {
-      setEmail(user.email);
-      setPassword(user.password);
-      handleSubmit(new Event("submit") as unknown as React.FormEvent);
+      // Set auth cookie directly (same logic as handleSubmit)
+      const cookieValue = JSON.stringify({ email: user.email, role: user.role });
+      const expires = remember ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) : 0;
+
+      document.cookie = `riphah_auth=${encodeURIComponent(cookieValue)}${expires ? `; expires=${expires.toUTCString()}` : ""}; path=/; SameSite=Lax${process.env.NODE_ENV === "production" ? "; Secure" : ""}`;
+
+      router.push(user.redirect);
+      router.refresh();
     }
   };
 
@@ -144,7 +179,7 @@ export default function LoginPage() {
                   ) : (
                     <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542 7z" />
                     </svg>
                   )}
                 </button>
@@ -191,7 +226,7 @@ export default function LoginPage() {
                 <div className="w-full border-t border-zinc-200 dark:border-zinc-800" />
               </div>
               <div className="relative flex justify-center text-sm">
-                <span className="px-4 bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">Demo Accounts</span>
+                <span className="px-4 bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400">Quick Login</span>
               </div>
             </div>
 
@@ -204,10 +239,6 @@ export default function LoginPage() {
                   <div className="flex flex-col gap-1">
                     <span className="text-sm font-medium text-zinc-900 dark:text-white">{cred.name}</span>
                     <span className="text-xs text-zinc-500 dark:text-zinc-400">{cred.description}</span>
-                    <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 font-mono">
-                      <span className="bg-zinc-200 dark:bg-zinc-700 px-2 py-0.5 rounded">{cred.email}</span>
-                      <span className="bg-zinc-200 dark:bg-zinc-700 px-2 py-0.5 rounded">{cred.password}</span>
-                    </div>
                   </div>
                   <button
                     type="button"
@@ -215,7 +246,7 @@ export default function LoginPage() {
                     disabled={isLoading}
                     className="px-3 py-1.5 text-xs font-medium text-primary-700 dark:text-primary-300 bg-primary-100 dark:bg-primary-900/30 rounded hover:bg-primary-200 dark:hover:bg-primary-900/50 transition-colors disabled:opacity-50"
                   >
-                    Login as {cred.role}
+                    Login
                   </button>
                 </div>
               ))}
@@ -229,5 +260,13 @@ export default function LoginPage() {
         </p>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600" /></div>}>
+      <LoginForm />
+    </Suspense>
   );
 }
