@@ -1,26 +1,235 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #FAFAFA;
+  --foreground: #0F172A;
+  --color-primary-50: #E8F0F8;
+  --color-primary-100: #D1E1F0;
+  --color-primary-200: #A3C3E1;
+  --color-primary-300: #6E9BD2;
+  --color-primary-400: #3A73C3;
+  --color-primary-500: #1E56A6;
+  --color-primary-600: #0A3D62;
+  --color-primary-700: #073050;
+  --color-primary-800: #05233E;
+  --color-primary-900: #041A30;
+  --color-primary-950: #020D18;
+
+  /* Status colors */
+  --color-success-500: #10B981;
+  --color-success-600: #059669;
+  --color-warning-500: #F59E0B;
+  --color-warning-600: #D97706;
+  --color-error-500: #EF4444;
+  --color-error-600: #DC2626;
+  --color-info-500: #3B82F6;
+  --color-info-600: #2563EB;
+
+  /* Gold accent colors */
+  --color-gold-50: #FEFCE8;
+  --color-gold-100: #FEF9C3;
+  --color-gold-200: #FEF08A;
+  --color-gold-300: #FDE047;
+  --color-gold-400: #FACC15;
+  --color-gold-500: #E5A93C;
+  --color-gold-600: #CA8A04;
+  --color-gold-700: #A16207;
+  --color-gold-800: #854D0E;
+  --color-gold-900: #713F12;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-sora);
+  --font-mono: var(--font-jetbrains-mono);
+  --color-primary: var(--color-primary-600);
+  --color-primary-foreground: #FFFFFF;
+  --color-success: var(--color-success-500);
+  --color-warning: var(--color-warning-500);
+  --color-error: var(--color-error-500);
+  --color-info: var(--color-info-500);
+  --color-gold: var(--color-gold-500);
+
+  /* Typography from tailwind config */
+  --text-hero: 3.5rem;
+  --text-hero--line-height: 1.1;
+  --text-hero--letter-spacing: -0.03em;
+  --text-hero--font-weight: 800;
+
+  --text-section: 2.25rem;
+  --text-section--line-height: 1.2;
+  --text-section--letter-spacing: -0.02em;
+  --text-section--font-weight: 700;
+
+  --text-card-title: 1.25rem;
+  --text-card-title--line-height: 1.35;
+  --text-card-title--letter-spacing: -0.01em;
+  --text-card-title--font-weight: 600;
+
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1rem;
+  --text-eyebrow--letter-spacing: 0.1em;
+  --text-eyebrow--font-weight: 700;
+
+  --text-telemetry: 0.75rem;
+  --text-telemetry--line-height: 1rem;
+  --text-telemetry--letter-spacing: 0.06em;
+  --text-telemetry--font-weight: 500;
+
+  --text-kpi: 2.5rem;
+  --text-kpi--line-height: 1;
+  --text-kpi--letter-spacing: -0.025em;
+  --text-kpi--font-weight: 800;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0F172A;
+    --foreground: #F8FAFC;
+    --color-primary-50: #041A30;
+    --color-primary-100: #05233E;
+    --color-primary-200: #073050;
+    --color-primary-300: #0A3D62;
+    --color-primary-400: #1E56A6;
+    --color-primary-500: #3A73C3;
+    --color-primary-600: #6E9BD2;
+    --color-primary-700: #A3C3E1;
+    --color-primary-800: #D1E1F0;
+    --color-primary-900: #E8F0F8;
+    --color-primary-950: #FAFAFA;
   }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+
+::selection {
+  background-color: var(--color-primary-200);
+  color: var(--color-primary-900);
+}
+
+@media (prefers-color-scheme: dark) {
+  ::selection {
+    background-color: var(--color-primary-700);
+    color: var(--color-primary-50);
+  }
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+.animate-slide-up {
+  animation: slide-up 0.4s ease-out;
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.3s ease-out;
+}
+
+/* Typography utility classes matching tailwind.config.ts */
+.text-hero {
+  font-size: 3.5rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  font-family: var(--font-display);
+}
+
+.text-section {
+  font-size: 2.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  font-family: var(--font-display);
+}
+
+.text-card-title {
+  font-size: 1.25rem;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+  font-family: var(--font-display);
+}
+
+.text-eyebrow {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  font-family: var(--font-sans);
+  text-transform: uppercase;
+}
+
+.text-telemetry {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+  font-family: var(--font-mono);
+}
+
+.text-kpi {
+  font-size: 2.5rem;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+  font-family: var(--font-display);
+  tabular-nums: true;
+}
+
+/* Dark mode typography adjustments */
+@media (prefers-color-scheme: dark) {
+  .text-hero,
+  .text-section,
+  .text-card-title,
+  .text-eyebrow,
+  .text-telemetry,
+  .text-kpi {
+    color: var(--foreground);
+  }
 }
