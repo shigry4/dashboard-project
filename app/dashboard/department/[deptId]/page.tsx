@@ -52,20 +52,20 @@ export default function DepartmentPage() {
         </CardHeader>
         <CardContent>
           <div className="grid gap-6 md:grid-cols-3">
-            <div className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-800/50">
-              <h4 className="font-medium text-zinc-900 dark:text-white mb-2">Research Output</h4>
-              <p className="text-3xl font-bold text-primary-600 dark:text-primary-400">47</p>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">Papers published this year</p>
+            <div className="p-4 rounded-xl bg-[#F3F7FF] border border-[#DFE8F8] dark:bg-[#0F172A] dark:border-[#334155]">
+              <h4 className="font-display font-semibold text-[#0A1B3D] dark:text-white mb-2">Research Output</h4>
+              <p className="font-display text-3xl font-extrabold text-[#0C54CD] dark:text-[#38BDF8]">47</p>
+              <p className="text-sm text-[#56657F] dark:text-[#94A3B8]">Papers published this year</p>
             </div>
-            <div className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-800/50">
-              <h4 className="font-medium text-zinc-900 dark:text-white mb-2">Grants Awarded</h4>
-              <p className="text-3xl font-bold text-emerald-600 dark:text-emerald-400">PKR 12.5M</p>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">Active research grants</p>
+            <div className="p-4 rounded-xl bg-[#F3F7FF] border border-[#DFE8F8] dark:bg-[#0F172A] dark:border-[#334155]">
+              <h4 className="font-display font-semibold text-[#0A1B3D] dark:text-white mb-2">Grants Awarded</h4>
+              <p className="font-display text-3xl font-extrabold text-[#047857] dark:text-[#34D399]">PKR 12.5M</p>
+              <p className="text-sm text-[#56657F] dark:text-[#94A3B8]">Active research grants</p>
             </div>
-            <div className="p-4 rounded-lg bg-zinc-50 dark:bg-zinc-800/50">
-              <h4 className="font-medium text-zinc-900 dark:text-white mb-2">Industry Partnerships</h4>
-              <p className="text-3xl font-bold text-amber-600 dark:text-amber-400">14</p>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">Active collaborations</p>
+            <div className="p-4 rounded-xl bg-[#F3F7FF] border border-[#DFE8F8] dark:bg-[#0F172A] dark:border-[#334155]">
+              <h4 className="font-display font-semibold text-[#0A1B3D] dark:text-white mb-2">Industry Partnerships</h4>
+              <p className="font-display text-3xl font-extrabold text-[#D97706] dark:text-amber-400">14</p>
+              <p className="text-sm text-[#56657F] dark:text-[#94A3B8]">Active collaborations</p>
             </div>
           </div>
         </CardContent>

@@ -1,8 +1,10 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useState, useEffect } from "react";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
+import { usePathname } from "next/navigation";
+import { NProgressStyleLoader } from "@/components/shared/ui/RouteLoader";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -35,9 +37,17 @@ export function DashboardLayout({
   breadcrumbs = [],
 }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const pathname = usePathname();
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    setIsLoading(true);
+    const timer = setTimeout(() => setIsLoading(false), 300);
+    return () => clearTimeout(timer);
+  }, [pathname]);
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 flex">
+    <div className="min-h-screen bg-[#F3F7FF] dark:bg-[#0B1120] text-[#0A1B3D] dark:text-[#F8FAFC] flex relative">
       <Sidebar
         items={sidebarItems}
         title={dashboardTitle}
@@ -66,8 +76,8 @@ export function DashboardLayout({
           aria-hidden="true"
         />
       )}
+
+      {isLoading && <NProgressStyleLoader />}
     </div>
   );
 }
-
-import { useState } from "react";

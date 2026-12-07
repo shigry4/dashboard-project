@@ -80,8 +80,8 @@ async function DepartmentContent({ children, params }: { children: ReactNode; pa
 
 function LoadingFallback() {
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 flex items-center justify-center">
-      <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary-500 border-t-transparent" />
+    <div className="min-h-screen bg-[#F3F7FF] dark:bg-[#0B1120] flex items-center justify-center">
+      <div className="animate-spin rounded-full h-12 w-12 border-4 border-[#0C54CD] border-t-transparent" />
     </div>
   );
 }

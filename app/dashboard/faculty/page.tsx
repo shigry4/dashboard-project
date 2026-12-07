@@ -54,7 +54,7 @@ export default function FacultyDashboard() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="text-left text-sm text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">
+                <tr className="text-left font-mono text-xs uppercase tracking-[0.08em] text-[#56657F] dark:text-[#94A3B8] border-b border-[#DFE8F8] dark:border-[#334155]">
                   <th className="pb-3 font-medium">Student</th>
                   <th className="pb-3 font-medium">Course</th>
                   <th className="pb-3 font-medium">Assignment</th>
@@ -62,23 +62,23 @@ export default function FacultyDashboard() {
                   <th className="pb-3 font-medium text-right">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+              <tbody className="divide-y divide-[#DFE8F8] dark:divide-[#334155]">
                 {[
                   { student: "Ali Khan", course: "CS101", assignment: "Lab 5", submitted: "2 hours ago", status: "Pending" },
                   { student: "Sara Ahmed", course: "CS201", assignment: "Project 2", submitted: "5 hours ago", status: "Graded" },
                   { student: "Hassan Ali", course: "CS301", assignment: "Quiz 3", submitted: "1 day ago", status: "Pending" },
                   { student: "Fatima Zahra", course: "CS401", assignment: "Essay", submitted: "2 days ago", status: "Graded" },
                 ].map((item, i) => (
-                  <tr key={i} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
-                    <td className="py-3 text-sm text-zinc-900 dark:text-white">{item.student}</td>
-                    <td className="py-3 text-sm text-zinc-600 dark:text-zinc-400">{item.course}</td>
-                    <td className="py-3 text-sm text-zinc-600 dark:text-zinc-400">{item.assignment}</td>
-                    <td className="py-3 text-sm text-zinc-500 dark:text-zinc-400">{item.submitted}</td>
+                  <tr key={i} className="hover:bg-[#F3F7FF] dark:hover:bg-[#0F172A]/60 transition-colors">
+                    <td className="py-3 text-sm font-medium text-[#0A1B3D] dark:text-white">{item.student}</td>
+                    <td className="py-3 font-mono text-xs text-[#0C54CD] dark:text-[#38BDF8]">{item.course}</td>
+                    <td className="py-3 text-sm text-[#56657F] dark:text-[#CBD5E1]">{item.assignment}</td>
+                    <td className="py-3 font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">{item.submitted}</td>
                     <td className="py-3 text-sm text-right">
-                      <span className={`px-2 py-1 text-xs font-medium rounded-full ${
+                      <span className={`px-2.5 py-1 font-mono text-xs font-medium rounded-full ${
                         item.status === "Graded"
-                          ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
-                          : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300"
+                          ? "bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] dark:bg-emerald-900/30 dark:text-[#34D399] dark:border-emerald-800/50"
+                          : "bg-amber-50 text-[#D97706] border border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800/50"
                       }`}>
                         {item.status}
                       </span>

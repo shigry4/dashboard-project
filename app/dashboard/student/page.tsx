@@ -58,15 +58,15 @@ export default function StudentDashboard() {
                 { title: "MATH201 - Problem Set 8", due: "Dec 10, 2024", status: "Not Started" },
                 { title: "PHYS101 - Lab Report", due: "Dec 12, 2024", status: "In Progress" },
               ].map((item, i) => (
-                <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/50">
+                <div key={i} className="flex items-center justify-between p-3.5 rounded-xl bg-[#F3F7FF] border border-[#DFE8F8] dark:bg-[#0F172A] dark:border-[#334155]">
                   <div>
-                    <p className="font-medium text-zinc-900 dark:text-white">{item.title}</p>
-                    <p className="text-sm text-zinc-500 dark:text-zinc-400">Due: {item.due}</p>
+                    <p className="font-semibold text-[#0A1B3D] dark:text-white">{item.title}</p>
+                    <p className="font-mono text-xs text-[#56657F] dark:text-[#94A3B8] mt-0.5">Due: {item.due}</p>
                   </div>
-                  <span className={`px-2 py-1 text-xs font-medium rounded-full ${
+                  <span className={`px-2.5 py-1 font-mono text-xs font-medium rounded-full ${
                     item.status === "In Progress"
-                      ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
-                      : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                      ? "bg-white text-[#0C54CD] border border-[#DFE8F8] dark:bg-[#1E293B] dark:text-[#38BDF8] dark:border-[#334155]"
+                      : "bg-white text-[#56657F] border border-[#DFE8F8] dark:bg-[#1E293B] dark:text-[#CBD5E1] dark:border-[#334155]"
                   }`}>
                     {item.status}
                   </span>
@@ -89,11 +89,11 @@ export default function StudentDashboard() {
                 { day: "Thursday", classes: ["PHYS101 9:00-10:30", "MATH201 14:00-15:30"] },
                 { day: "Friday", classes: ["ENG101 10:00-11:30", "HUM101 13:00-14:30"] },
               ].map((item, i) => (
-                <div key={i} className="p-3 rounded-lg bg-zinc-50 dark:bg-zinc-800/50">
-                  <p className="font-medium text-zinc-900 dark:text-white">{item.day}</p>
+                <div key={i} className="p-3.5 rounded-xl bg-[#F3F7FF] border border-[#DFE8F8] dark:bg-[#0F172A] dark:border-[#334155]">
+                  <p className="font-display font-semibold text-[#0A1B3D] dark:text-white">{item.day}</p>
                   <div className="mt-1 space-y-1">
                     {item.classes.map((cls, j) => (
-                      <p key={j} className="text-sm text-zinc-600 dark:text-zinc-400">{cls}</p>
+                      <p key={j} className="font-mono text-xs text-[#56657F] dark:text-[#CBD5E1]">{cls}</p>
                     ))}
                   </div>
                 </div>

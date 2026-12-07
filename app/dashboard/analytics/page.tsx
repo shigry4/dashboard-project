@@ -38,7 +38,7 @@ export default function AnalyticsDashboard() {
               yKeys={["undergraduate", "graduate", "phd"]}
               type="area"
               height={350}
-              colors={["#0A3D62", "#E5A93C", "#10B981"]}
+              colors={["#0C54CD", "#02BF8F", "#37DE68"]}
             />
           </CardContent>
         </Card>
@@ -81,7 +81,7 @@ export default function AnalyticsDashboard() {
               yKeys={["count"]}
               type="bar"
               height={300}
-              colors={["#3B82F6", "#EC4899"]}
+              colors={["#0C54CD", "#02BF8F"]}
             />
           </CardContent>
         </Card>
@@ -148,7 +148,7 @@ export default function AnalyticsDashboard() {
               yKeys={["amount"]}
               type="bar"
               height={300}
-              colors={["#8B5CF6"]}
+              colors={["#7C3AED"]}
             />
           </CardContent>
         </Card>

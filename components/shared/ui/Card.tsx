@@ -7,7 +7,7 @@ interface CardProps {
 
 export function Card({ children, className = "" }: CardProps) {
   return (
-    <div className={`bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm ${className}`}>
+    <div className={`bg-white dark:bg-[#1E293B] rounded-[18px] border border-[#DFE8F8] dark:border-[#334155] shadow-[0_12px_36px_rgba(10,27,61,0.06)] ${className}`}>
       {children}
     </div>
   );
@@ -20,7 +20,7 @@ interface CardHeaderProps {
 
 export function CardHeader({ children, className = "" }: CardHeaderProps) {
   return (
-    <div className={`px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 ${className}`}>
+    <div className={`px-6 py-4 border-b border-[#DFE8F8] dark:border-[#334155] ${className}`}>
       {children}
     </div>
   );
@@ -33,7 +33,7 @@ interface CardTitleProps {
 
 export function CardTitle({ children, className = "" }: CardTitleProps) {
   return (
-    <h3 className={`text-lg font-semibold text-zinc-900 dark:text-white ${className}`}>
+    <h3 className={`font-display text-lg font-bold tracking-tight text-[#0A1B3D] dark:text-white ${className}`}>
       {children}
     </h3>
   );

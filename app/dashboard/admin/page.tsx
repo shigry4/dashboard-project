@@ -53,20 +53,20 @@ export default function AdminDashboard() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="text-left text-sm text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">
+                <tr className="text-left font-mono text-xs uppercase tracking-[0.08em] text-[#56657F] dark:text-[#94A3B8] border-b border-[#DFE8F8] dark:border-[#334155]">
                   <th className="pb-3 font-medium">Action</th>
                   <th className="pb-3 font-medium">User</th>
                   <th className="pb-3 font-medium">Department</th>
                   <th className="pb-3 font-medium text-right">Time</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
+              <tbody className="divide-y divide-[#DFE8F8] dark:divide-[#334155]">
                 {mockActivity.map((activity) => (
-                  <tr key={activity.id} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/50">
-                    <td className="py-3 text-sm text-zinc-900 dark:text-white">{activity.action}</td>
-                    <td className="py-3 text-sm text-zinc-600 dark:text-zinc-400">{activity.user}</td>
-                    <td className="py-3 text-sm text-zinc-600 dark:text-zinc-400">{activity.department}</td>
-                    <td className="py-3 text-sm text-zinc-500 dark:text-zinc-400 text-right">{activity.time}</td>
+                  <tr key={activity.id} className="hover:bg-[#F3F7FF] dark:hover:bg-[#0F172A]/60 transition-colors">
+                    <td className="py-3 text-sm font-medium text-[#0A1B3D] dark:text-white">{activity.action}</td>
+                    <td className="py-3 text-sm text-[#56657F] dark:text-[#CBD5E1]">{activity.user}</td>
+                    <td className="py-3 text-sm text-[#56657F] dark:text-[#CBD5E1]">{activity.department}</td>
+                    <td className="py-3 font-mono text-xs text-[#64748B] dark:text-[#94A3B8] text-right">{activity.time}</td>
                   </tr>
                 ))}
               </tbody>

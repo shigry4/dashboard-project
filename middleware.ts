@@ -1,27 +1,24 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-
-// All routes that require authentication
-const protectedRoutes = [
-  "/",
-  "/dashboard/admin",
-  "/dashboard/faculty",
-  "/dashboard/student",
-  "/dashboard/department",
-  "/dashboard/analytics",
-];
+import {
+  AUTH_COOKIE_NAME,
+  getDefaultDashboard,
+  getDepartmentForHead,
+  hasRouteAccess,
+  parseAuthCookie,
+} from "@/lib/auth";
 
 // Public routes that don't require auth
 const publicRoutes = [
+  "/",
   "/login",
   "/_next",
   "/favicon.ico",
   "/api",
 ];
 
-// Admin gets access to ALL routes
-const adminRoutes = [
-  "/",
+// Dashboard routes requiring authentication
+const protectedPrefixes = [
   "/dashboard/admin",
   "/dashboard/faculty",
   "/dashboard/student",
@@ -29,82 +26,49 @@ const adminRoutes = [
   "/dashboard/analytics",
 ];
 
-const roleRoutes: Record<string, string[]> = {
-  admin: adminRoutes,
-  faculty: ["/", "/dashboard/faculty"],
-  student: ["/", "/dashboard/student"],
-  department_head: ["/", "/dashboard/department"],
-};
-
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
 
-  // Skip public routes (static assets, API, login page)
+  // Skip public routes (landing page, login, static assets, API)
   const isPublic = publicRoutes.some((route) =>
-    pathname === route || pathname.startsWith(route + "/")
+    route === "/" ? pathname === "/" : pathname === route || pathname.startsWith(`${route}/`)
   );
   if (isPublic) {
     return NextResponse.next();
   }
 
-  // Check if route is protected
-  const isProtected = protectedRoutes.some((route) =>
-    pathname === route || pathname.startsWith(route + "/")
+  // Only enforce auth on protected dashboard routes
+  const isProtected = protectedPrefixes.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
-
   if (!isProtected) {
     return NextResponse.next();
   }
 
-  // Get auth from cookie
-  const authCookie = request.cookies.get("riphah_auth");
+  const targetPath = `${pathname}${search}`;
+  const authCookie = request.cookies.get(AUTH_COOKIE_NAME);
 
-  // No cookie = redirect to login
+  // No cookie -> redirect to login with requested dashboard as callbackUrl
   if (!authCookie?.value) {
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("callbackUrl", pathname);
+    loginUrl.searchParams.set("callbackUrl", targetPath);
     return NextResponse.redirect(loginUrl);
   }
 
-  let userRole: string;
-  try {
-    const auth = JSON.parse(decodeURIComponent(authCookie.value));
-    userRole = auth?.role;
-
-    if (!userRole) {
-      throw new Error("No role in auth");
-    }
-  } catch {
-    // Invalid/malformed cookie = redirect to login
+  const auth = parseAuthCookie(authCookie.value);
+  if (!auth) {
+    // Invalid/malformed cookie -> clear and redirect to login
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("callbackUrl", pathname);
+    loginUrl.searchParams.set("callbackUrl", targetPath);
     const response = NextResponse.redirect(loginUrl);
-    // Clear invalid cookie
-    response.cookies.delete("riphah_auth");
+    response.cookies.delete(AUTH_COOKIE_NAME);
     return response;
   }
 
-  // Admin has access to everything
-  if (userRole === "admin") {
-    return NextResponse.next();
-  }
-
-  // Check role-based access for non-admin users
-  const allowedRoutes = roleRoutes[userRole] || [];
-  const hasAccess = allowedRoutes.some((route) =>
-    pathname === route || pathname.startsWith(route + "/")
-  );
-
-  if (!hasAccess) {
-    // Redirect to appropriate dashboard for role
-    const redirectMap: Record<string, string> = {
-      admin: "/dashboard/admin",
-      faculty: "/dashboard/faculty",
-      student: "/dashboard/student",
-      department_head: "/dashboard/department/cs",
-    };
-    const redirectUrl = redirectMap[userRole] || "/dashboard/admin";
-    return NextResponse.redirect(new URL(redirectUrl, request.url));
+  // Verify role has permission for the requested dashboard
+  if (!hasRouteAccess(auth.role, pathname)) {
+    const fallbackUrl = getDefaultDashboard(auth.role);
+    return NextResponse.redirect(new URL(fallbackUrl, request.url));
   }
 
   return NextResponse.next();
@@ -112,7 +76,6 @@ export function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/",
     "/dashboard/:path*",
   ],
 };

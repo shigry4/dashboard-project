@@ -14,9 +14,9 @@ interface KPICardProps {
 
 export function KPICard({ label, value, change, trend = "neutral", icon, prefix = "", suffix = "" }: KPICardProps) {
   const trendColors = {
-    up: "text-emerald-600 dark:text-emerald-400",
-    down: "text-red-600 dark:text-red-400",
-    neutral: "text-zinc-500 dark:text-zinc-400",
+    up: "text-[#047857] dark:text-[#34D399]",
+    down: "text-[#DC2626] dark:text-[#F87171]",
+    neutral: "text-[#56657F] dark:text-[#94A3B8]",
   };
 
   const trendIcons = {
@@ -38,27 +38,27 @@ export function KPICard({ label, value, change, trend = "neutral", icon, prefix 
   };
 
   return (
-    <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 shadow-sm hover:shadow-md transition-shadow">
+    <div className="bg-white dark:bg-[#1E293B] rounded-[18px] border border-[#DFE8F8] dark:border-[#334155] p-5 shadow-[0_12px_36px_rgba(10,27,61,0.06)] hover:border-[#0C54CD]/40 hover:shadow-[0_18px_50px_rgba(10,27,61,0.09)] transition-all">
       <div className="flex items-start justify-between gap-4">
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 truncate">{label}</p>
-          <div className="mt-1 flex items-baseline gap-1">
-            {prefix && <span className="text-2xl font-bold text-zinc-900 dark:text-white">{prefix}</span>}
-            <span className="text-3xl font-bold text-zinc-900 dark:text-white tabular-nums">{value}</span>
-            {suffix && <span className="text-2xl font-bold text-zinc-900 dark:text-white">{suffix}</span>}
+          <p className="font-mono text-xs uppercase tracking-[0.12em] font-medium text-[#56657F] dark:text-[#94A3B8] truncate">{label}</p>
+          <div className="mt-1.5 flex items-baseline gap-1">
+            {prefix && <span className="font-display text-2xl font-bold text-[#0A1B3D] dark:text-white">{prefix}</span>}
+            <span className="font-display text-3xl font-extrabold tracking-tight text-[#0A1B3D] dark:text-white tabular-nums">{value}</span>
+            {suffix && <span className="font-display text-2xl font-bold text-[#0A1B3D] dark:text-white">{suffix}</span>}
           </div>
           {change && (
-            <div className="mt-2 flex items-center gap-1">
-              <span className={`${trendColors[trend]} text-sm font-medium flex items-center gap-0.5`}>
+            <div className="mt-2 flex items-center gap-1.5">
+              <span className={`${trendColors[trend]} text-sm font-semibold flex items-center gap-0.5`}>
                 {trendIcons[trend]}
                 {change}
               </span>
-              <span className="text-sm text-zinc-500 dark:text-zinc-400">vs last period</span>
+              <span className="text-xs text-[#64748B] dark:text-[#94A3B8]">vs last period</span>
             </div>
           )}
         </div>
         {icon && (
-          <div className="flex-shrink-0 p-3 rounded-lg bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300">
+          <div className="flex-shrink-0 p-3 rounded-xl bg-[#F3F7FF] border border-[#DFE8F8] dark:bg-[#0F172A] dark:border-[#334155] text-[#0C54CD] dark:text-[#38BDF8]">
             {icon}
           </div>
         )}
