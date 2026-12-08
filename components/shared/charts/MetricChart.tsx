@@ -17,7 +17,7 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
-import { ReactNode } from "react";
+import { ReactNode, useId, useState } from "react";
 
 interface MetricChartProps {
   data: Record<string, unknown>[];
@@ -29,6 +29,9 @@ interface MetricChartProps {
   showLegend?: boolean;
   showGrid?: boolean;
   showTooltip?: boolean;
+  formula?: string;
+  formulaDescription?: string;
+  formulaTitle?: string;
   children?: ReactNode;
 }
 
@@ -52,8 +55,62 @@ export function MetricChart({
   showLegend = yKeys.length > 1,
   showGrid = true,
   showTooltip = true,
+  formula,
+  formulaDescription,
+  formulaTitle = "How it's calculated",
   children,
 }: MetricChartProps) {
+  const gradientPrefix = useId().replace(/:/g, "");
+  const [formulaOpen, setFormulaOpen] = useState(false);
+
+  const formulaBadge = formula || formulaDescription ? (
+    <div className="flex justify-end mb-2">
+      <div
+        className="relative inline-block"
+        onMouseEnter={() => setFormulaOpen(true)}
+        onMouseLeave={() => setFormulaOpen(false)}
+      >
+        <button
+          type="button"
+          onClick={() => setFormulaOpen((prev) => !prev)}
+          onFocus={() => setFormulaOpen(true)}
+          onBlur={() => setFormulaOpen(false)}
+          aria-expanded={formulaOpen}
+          aria-label={`${formulaTitle}: ${formulaDescription ?? ""} ${formula ?? ""}`.trim()}
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#DFE8F8] dark:border-[#334155] bg-[#F3F7FF] hover:bg-[#DFE8F8]/70 dark:bg-[#0F172A] dark:hover:bg-[#1E293B] text-[#0C54CD] dark:text-[#38BDF8] text-xs font-medium transition-colors"
+        >
+          <svg className="h-3.5 w-3.5 text-[#02BF8F]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>How it&apos;s calculated</span>
+        </button>
+
+        {formulaOpen && (
+          <div
+            role="tooltip"
+            className="absolute right-0 top-full mt-2 z-30 w-72 sm:w-80 rounded-xl bg-[#071433] border border-white/15 p-3.5 shadow-[0_18px_50px_rgba(7,20,51,0.45)] text-left"
+          >
+            <div className="flex items-center gap-1.5 mb-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#37DE68]" />
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#9FE8CF]">
+                {formulaTitle}
+              </span>
+            </div>
+            {formulaDescription && (
+              <p className="text-xs leading-relaxed text-[#E2E8F0] mb-2">
+                {formulaDescription}
+              </p>
+            )}
+            {formula && (
+              <p className="font-mono text-[11px] leading-relaxed text-[#9FE8CF] bg-white/8 border border-white/10 rounded-lg px-2.5 py-1.5">
+                {formula}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  ) : null;
   // For pie charts, we need to transform data differently
   const chartData = type === "pie"
     ? data.map((item) => ({
@@ -69,8 +126,10 @@ export function MetricChart({
 
   if (type === "pie") {
     return (
-      <div className="w-full" style={{ height }}>
-        <ResponsiveContainer width="100%" height="100%">
+      <div className="w-full">
+        {formulaBadge}
+        <div className="w-full" style={{ height }}>
+          <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             {showTooltip && (
               <Tooltip
@@ -86,16 +145,18 @@ export function MetricChart({
                 formatter={(value) => [typeof value === "number" ? value.toLocaleString() : String(value ?? ""), ""]}
               />
             )}
-            {showLegend && <Legend wrapperStyle={{ paddingTop: 20 }} />}
+            {showLegend || true ? <Legend wrapperStyle={{ paddingTop: 12, fontSize: 12 }} /> : null}
             <Pie
               data={chartData}
               cx="50%"
-              cy="50%"
-              innerRadius={60}
-              outerRadius={100}
-              paddingAngle={2}
+              cy="48%"
+              innerRadius={62}
+              outerRadius={96}
+              paddingAngle={3}
+              cornerRadius={6}
               dataKey="value"
               nameKey="name"
+              stroke="none"
               label={({ name, percent }) => `${name} ${percent ? (percent * 100).toFixed(0) : 0}%`}
               labelLine={false}
             >
@@ -106,18 +167,32 @@ export function MetricChart({
             {children}
           </PieChart>
         </ResponsiveContainer>
+        </div>
       </div>
     );
   }
 
   const ChartComponent = type === "bar" ? BarChart : type === "area" ? AreaChart : LineChart;
-  const SeriesComponent = type === "bar" ? Bar : type === "area" ? Area : Line;
+  const isSingleBar = type === "bar" && yKeys.length === 1;
 
   return (
-    <div className="w-full" style={{ height }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <ChartComponent data={chartData} margin={{ top: 10, right: showLegend ? 10 : 30, left: 0, bottom: 0 }}>
-          {showGrid && <CartesianGrid strokeDasharray="3 3" stroke="#DFE8F8" vertical={false} />}
+    <div className="w-full">
+      {formulaBadge}
+      <div className="w-full" style={{ height }}>
+        <ResponsiveContainer width="100%" height="100%">
+        <ChartComponent data={chartData} margin={{ top: 10, right: showLegend ? 10 : 24, left: 0, bottom: 0 }}>
+          <defs>
+            {yKeys.map((key, index) => {
+              const color = colors[index % colors.length];
+              return (
+                <linearGradient key={key} id={`${gradientPrefix}-grad-${index}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor={color} stopOpacity={type === "area" ? 0.35 : 0.95} />
+                  <stop offset="95%" stopColor={color} stopOpacity={type === "area" ? 0.02 : 0.65} />
+                </linearGradient>
+              );
+            })}
+          </defs>
+          {showGrid && <CartesianGrid strokeDasharray="3 3" stroke="#DFE8F8" strokeOpacity={0.65} vertical={false} />}
           <XAxis
             dataKey={xKey}
             tick={{ fill: "#56657F", fontSize: 12, fontFamily: "var(--font-inter), Inter, sans-serif" }}
@@ -132,6 +207,11 @@ export function MetricChart({
           />
           {showTooltip && (
             <Tooltip
+              cursor={
+                type === "bar"
+                  ? { fill: "rgba(12, 84, 205, 0.06)", radius: 8 }
+                  : { stroke: "#0C54CD", strokeWidth: 1, strokeDasharray: "4 4" }
+              }
               contentStyle={{
                 backgroundColor: "#071433",
                 border: "1px solid rgba(255, 255, 255, 0.14)",
@@ -144,24 +224,63 @@ export function MetricChart({
               formatter={(value) => [typeof value === "number" ? value.toLocaleString() : String(value ?? ""), ""]}
             />
           )}
-          {showLegend && <Legend wrapperStyle={{ paddingTop: 20 }} />}
-          {yKeys.map((key, index) => (
-            <SeriesComponent
-              key={key}
-              type={type === "line" ? "monotone" : undefined}
-              dataKey={key}
-              name={key}
-              stroke={colors[index % colors.length]}
-              fill={colors[index % colors.length]}
-              strokeWidth={2}
-              dot={type === "line" ? { r: 4, strokeWidth: 2 } : false}
-              activeDot={type === "line" ? { r: 6, strokeWidth: 2 } : false}
-              connectNulls={true}
-            />
-          ))}
+          {showLegend && <Legend wrapperStyle={{ paddingTop: 16, fontSize: 12 }} />}
+          {yKeys.map((key, index) => {
+            const color = colors[index % colors.length];
+            if (type === "bar") {
+              return (
+                <Bar
+                  key={key}
+                  dataKey={key}
+                  name={key}
+                  fill={`url(#${gradientPrefix}-grad-${index})`}
+                  radius={[8, 8, 0, 0]}
+                  maxBarSize={48}
+                >
+                  {isSingleBar &&
+                    chartData.map((_, cellIndex) => (
+                      <Cell
+                        key={`bar-cell-${cellIndex}`}
+                        fill={colors[cellIndex % colors.length]}
+                      />
+                    ))}
+                </Bar>
+              );
+            }
+            if (type === "area") {
+              return (
+                <Area
+                  key={key}
+                  type="monotone"
+                  dataKey={key}
+                  name={key}
+                  stroke={color}
+                  fill={`url(#${gradientPrefix}-grad-${index})`}
+                  strokeWidth={2.5}
+                  dot={{ r: 3.5, strokeWidth: 2, fill: "#FFFFFF" }}
+                  activeDot={{ r: 6, strokeWidth: 2, stroke: "#FFFFFF" }}
+                  connectNulls={true}
+                />
+              );
+            }
+            return (
+              <Line
+                key={key}
+                type="monotone"
+                dataKey={key}
+                name={key}
+                stroke={color}
+                strokeWidth={3}
+                dot={{ r: 4, strokeWidth: 2, fill: "#FFFFFF" }}
+                activeDot={{ r: 7, strokeWidth: 2, stroke: "#FFFFFF" }}
+                connectNulls={true}
+              />
+            );
+          })}
           {children}
         </ChartComponent>
       </ResponsiveContainer>
+      </div>
     </div>
   );
 }

@@ -26,6 +26,8 @@ export default function FacultyDashboard() {
               yKeys={["students"]}
               type="bar"
               height={300}
+              formulaDescription="Counts how many students are currently registered in each of your courses."
+              formula="Students = Total Registered − Dropped Students"
             />
           </CardContent>
         </Card>
@@ -39,8 +41,10 @@ export default function FacultyDashboard() {
               data={gradeDistribution}
               xKey="grade"
               yKeys={["count"]}
-              type="bar"
+              type="pie"
               height={300}
+              formulaDescription="Shows how many students earned each letter grade (A, B, C, D, F) based on their final score."
+              formula="Final Score = Assignments + Midterm + Final Exam"
             />
           </CardContent>
         </Card>

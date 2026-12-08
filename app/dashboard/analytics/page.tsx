@@ -39,6 +39,8 @@ export default function AnalyticsDashboard() {
               type="area"
               height={350}
               colors={["#0C54CD", "#02BF8F", "#37DE68"]}
+              formulaDescription="Tracks total Fall enrollment each year split into Undergraduate, Graduate, and PhD students."
+              formula="Yearly Total = Undergraduate + Graduate + PhD Students"
             />
           </CardContent>
         </Card>
@@ -63,6 +65,8 @@ export default function AnalyticsDashboard() {
               yKeys={["students", "faculty"]}
               type="bar"
               height={300}
+              formulaDescription="Compares total active students and faculty members side by side for each department."
+              formula="Department Size = Active Students & Active Faculty"
             />
           </CardContent>
         </Card>
@@ -79,9 +83,11 @@ export default function AnalyticsDashboard() {
               ]}
               xKey="category"
               yKeys={["count"]}
-              type="bar"
+              type="pie"
               height={300}
               colors={["#0C54CD", "#02BF8F"]}
+              formulaDescription="Breaks down the active student body by gender."
+              formula="Count = Active Students per Gender Group"
             />
           </CardContent>
         </Card>
@@ -103,6 +109,8 @@ export default function AnalyticsDashboard() {
               yKeys={["students"]}
               type="bar"
               height={300}
+              formulaDescription="Counts how many active students are studying at each university campus."
+              formula="Campus Total = Active Students Enrolled at Campus"
             />
           </CardContent>
         </Card>
@@ -127,6 +135,8 @@ export default function AnalyticsDashboard() {
               yKeys={["avgGPA", "passRate"]}
               type="line"
               height={300}
+              formulaDescription="Shows each department's average student GPA alongside the percentage of students who passed."
+              formula="Pass Rate = (Passed Students ÷ Total Graded) × 100%"
             />
           </CardContent>
         </Card>
@@ -146,9 +156,11 @@ export default function AnalyticsDashboard() {
               ]}
               xKey="category"
               yKeys={["amount"]}
-              type="bar"
+              type="pie"
               height={300}
-              colors={["#7C3AED"]}
+              colors={["#0C54CD", "#02BF8F", "#37DE68", "#7C3AED", "#D97706"]}
+              formulaDescription="Shows annual university funding (in PKR Millions) across each revenue source."
+              formula="Total Funding = Sum of PKR Millions per Category"
             />
           </CardContent>
         </Card>

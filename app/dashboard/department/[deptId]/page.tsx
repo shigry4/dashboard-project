@@ -24,8 +24,10 @@ export default function DepartmentPage() {
               data={enrollmentByProgram}
               xKey="program"
               yKeys={["students"]}
-              type="bar"
+              type="pie"
               height={300}
+              formulaDescription="Counts active students in each degree program (BS, MS, PhD, Diploma)."
+              formula="Program Students = Total Active Students in Program"
             />
           </CardContent>
         </Card>
@@ -41,6 +43,8 @@ export default function DepartmentPage() {
               yKeys={["courses", "students"]}
               type="bar"
               height={300}
+              formulaDescription="Compares how many courses each faculty member teaches and their total students."
+              formula="Total Students = Sum of Students Across Taught Courses"
             />
           </CardContent>
         </Card>

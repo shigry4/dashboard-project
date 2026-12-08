@@ -24,7 +24,10 @@ export default function AdminDashboard() {
               data={enrollmentTrends}
               xKey="month"
               yKeys={["students"]}
+              type="area"
               height={300}
+              formulaDescription="Shows how total active student enrollment grows month by month."
+              formula="Monthly Total = Active Enrolled Students at Month End"
             />
           </CardContent>
         </Card>
@@ -40,6 +43,8 @@ export default function AdminDashboard() {
               yKeys={["faculty"]}
               type="bar"
               height={300}
+              formulaDescription="Shows how many active teachers and professors work in each department."
+              formula="Faculty Count = Full-Time + Visiting Faculty per Department"
             />
           </CardContent>
         </Card>

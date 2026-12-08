@@ -116,6 +116,8 @@ const showcaseConfigs: Record<
     href: string;
     kpis: { label: string; value: string | number; change?: string }[];
     chartTitle: string;
+    formulaDescription: string;
+    formula: string;
     data: Record<string, unknown>[];
     xKey: string;
     yKeys: string[];
@@ -129,6 +131,8 @@ const showcaseConfigs: Record<
     href: "/dashboard/admin",
     kpis: adminKPIs,
     chartTitle: "Monthly Enrollment Velocity",
+    formulaDescription: "Shows how total active student enrollment grows month by month.",
+    formula: "Monthly Total = Active Enrolled Students at Month End",
     data: enrollmentTrends,
     xKey: "month",
     yKeys: ["students"],
@@ -141,6 +145,8 @@ const showcaseConfigs: Record<
     href: "/dashboard/faculty",
     kpis: facultyKPIs,
     chartTitle: "Active Course Enrollment",
+    formulaDescription: "Counts how many students are currently registered in each course.",
+    formula: "Students = Total Registered − Dropped Students",
     data: courseEnrollment,
     xKey: "course",
     yKeys: ["students"],
@@ -153,6 +159,8 @@ const showcaseConfigs: Record<
     href: "/dashboard/student",
     kpis: studentKPIs,
     chartTitle: "Semester GPA Progression",
+    formulaDescription: "Tracks your Grade Point Average (GPA) each semester, weighted by credit hours.",
+    formula: "Term GPA = Total Grade Points ÷ Total Credit Hours",
     data: studentGPATrend,
     xKey: "term",
     yKeys: ["gpa"],
@@ -165,6 +173,8 @@ const showcaseConfigs: Record<
     href: "/dashboard/department/cs",
     kpis: departmentKPIs,
     chartTitle: "Enrollment by Degree Program",
+    formulaDescription: "Counts active students in each degree program (BS, MS, PhD, Diploma).",
+    formula: "Program Students = Total Active Students in Program",
     data: enrollmentByProgram,
     xKey: "program",
     yKeys: ["students"],
@@ -177,6 +187,8 @@ const showcaseConfigs: Record<
     href: "/dashboard/analytics",
     kpis: analyticsKPIs,
     chartTitle: "5-Year Degree Level Growth",
+    formulaDescription: "Tracks total Fall enrollment each year split into Undergraduate, Graduate, and PhD students.",
+    formula: "Yearly Total = Undergraduate + Graduate + PhD Students",
     data: enrollment5Years,
     xKey: "year",
     yKeys: ["undergraduate", "graduate", "phd"],
@@ -664,6 +676,8 @@ export default function Home() {
                   yKeys={currentShowcase.yKeys}
                   type={currentShowcase.type}
                   colors={currentShowcase.colors}
+                  formulaDescription={currentShowcase.formulaDescription}
+                  formula={currentShowcase.formula}
                   height={270}
                 />
               </div>

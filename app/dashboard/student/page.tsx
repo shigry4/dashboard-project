@@ -24,8 +24,10 @@ export default function StudentDashboard() {
               data={studentGPATrend}
               xKey="term"
               yKeys={["gpa"]}
-              type="line"
+              type="area"
               height={300}
+              formulaDescription="Tracks your Grade Point Average (GPA) each semester, giving more weight to higher-credit courses."
+              formula="Term GPA = Total Grade Points ÷ Total Credit Hours"
             />
           </CardContent>
         </Card>
@@ -41,6 +43,8 @@ export default function StudentDashboard() {
               yKeys={["grade"]}
               type="bar"
               height={300}
+              formulaDescription="Shows your GPA score for each course based on assignments, midterm, and final exam marks."
+              formula="Course GPA = Grade Points from Total Course Marks"
             />
           </CardContent>
         </Card>

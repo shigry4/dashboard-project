@@ -34,6 +34,8 @@ export default function AdminAnalytics() {
               yKeys={["undergraduate", "graduate", "phd"]}
               height={350}
               colors={["#3b82f6", "#8b5cf6", "#ec4899"]}
+              formulaDescription="Tracks total Fall enrollment each year split into Undergraduate, Graduate, and PhD students."
+              formula="Yearly Total = Undergraduate + Graduate + PhD Students"
             />
           </CardContent>
         </Card>
@@ -50,6 +52,8 @@ export default function AdminAnalytics() {
               type="bar"
               height={350}
               colors={["#10b981", "#f59e0b"]}
+              formulaDescription="Compares total active students and faculty members side by side for each department."
+              formula="Department Size = Active Students & Active Faculty"
             />
           </CardContent>
         </Card>
@@ -68,6 +72,8 @@ export default function AdminAnalytics() {
               type="pie"
               height={350}
               colors={["#3b82f6", "#ec4899"]}
+              formulaDescription="Breaks down the active student body by gender as a percentage of total enrollment."
+              formula="Share = (Group Students ÷ Total Students) × 100%"
             />
           </CardContent>
         </Card>
@@ -84,6 +90,8 @@ export default function AdminAnalytics() {
               type="bar"
               height={350}
               colors={["#8b5cf6"]}
+              formulaDescription="Counts how many active students are studying at each university campus."
+              formula="Campus Total = Active Students Enrolled at Campus"
             />
           </CardContent>
         </Card>
@@ -102,6 +110,8 @@ export default function AdminAnalytics() {
               type="bar"
               height={350}
               colors={["#3b82f6", "#10b981"]}
+              formulaDescription="Shows each department's average student GPA alongside the percentage of students who passed."
+              formula="Pass Rate = (Passed Students ÷ Total Graded) × 100%"
             />
           </CardContent>
         </Card>
@@ -118,6 +128,8 @@ export default function AdminAnalytics() {
               type="pie"
               height={350}
               colors={["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#64748b"]}
+              formulaDescription="Shows each revenue source's share of total annual university funding."
+              formula="Share = (Category Funding ÷ Total Revenue) × 100%"
             />
           </CardContent>
         </Card>
