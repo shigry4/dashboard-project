@@ -1,10 +1,19 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/shared/ui/Card";
 import { PageHeader } from "@/components/shared/ui/PageHeader";
 import { facultySchedule, FacultyScheduleDay } from "@/data/mock/sections";
 
 export default function FacultySchedule() {
+  const [currentDay, setCurrentDay] = useState(0);
+
+  useEffect(() => {
+    setCurrentDay(new Date().getDate());
+  }, []);
+
+  const hasSessionDays = [2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 23, 24, 25, 26, 27, 30];
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -60,8 +69,8 @@ export default function FacultySchedule() {
             {/* Days 1-30 */}
             {[...Array(30)].map((_, i) => {
               const day = i + 1;
-              const today = day === new Date().getDate();
-              const hasSession = [2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 23, 24, 25, 26, 27, 30].includes(day);
+              const today = currentDay === day;
+              const hasSession = hasSessionDays.includes(day);
               return (
                 <div
                   key={day}

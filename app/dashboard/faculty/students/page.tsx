@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/shared/ui/Card";
 import { PageHeader, PrimaryButton } from "@/components/shared/ui/PageHeader";
 import { facultyStudentList, FacultyStudent } from "@/data/mock/sections";
