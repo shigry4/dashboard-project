@@ -3,6 +3,7 @@
 import { ReactNode, useState, useEffect } from "react";
 import { Sidebar } from "./Sidebar";
 import { Header } from "./Header";
+import { AdminPortalTabs } from "./AdminPortalTabs";
 import { usePathname } from "next/navigation";
 import { NProgressStyleLoader } from "@/components/shared/ui/RouteLoader";
 
@@ -65,6 +66,7 @@ export function DashboardLayout({
         />
 
         <main className="flex-1 p-4 lg:p-6 overflow-auto">
+          <AdminPortalTabs />
           {children}
         </main>
       </div>

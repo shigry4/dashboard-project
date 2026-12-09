@@ -38,6 +38,7 @@ export default function FacultyAnalytics() {
               yKeys={["avgScore"]}
               type="line"
               height={300}
+              showTimeFilter
               formula="Avg Score(w) = Mean(Total Scores of all graded assessments in week w)"
             />
           </CardContent>

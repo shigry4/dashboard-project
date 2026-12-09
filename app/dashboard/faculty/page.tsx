@@ -26,6 +26,7 @@ export default function FacultyDashboard() {
               yKeys={["students"]}
               type="bar"
               height={300}
+              showTimeFilter
               formulaDescription="Counts how many students are currently registered in each of your courses."
               formula="Students = Total Registered − Dropped Students"
             />

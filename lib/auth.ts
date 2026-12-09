@@ -138,12 +138,18 @@ export function isSafeInternalPath(path: string | null | undefined): path is str
 export function getAuthorizedRedirect(role: string, callbackUrl?: string | null): string {
   const defaultRoute = ROLE_DEFAULT_DASHBOARD[role] || "/login";
   if (!isSafeInternalPath(callbackUrl)) {
-    return defaultRoute;
+    // If no callback URL or it's not safe, redirect to home page
+    return "/";
   }
 
   const pathname = callbackUrl.split(/[?#]/)[0];
   if (pathname.startsWith("/dashboard") && hasRouteAccess(role as AuthData["role"], pathname)) {
     return callbackUrl;
+  }
+
+  // If the callback URL is a dashboard but user doesn't have access, redirect to home
+  if (pathname.startsWith("/dashboard")) {
+    return "/";
   }
 
   return defaultRoute;

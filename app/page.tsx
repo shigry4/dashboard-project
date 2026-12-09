@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ThemeToggle } from "@/components/shared/ui/ThemeToggle";
 import { MetricChart } from "@/components/shared/charts/MetricChart";
 import {
   adminKPIs,
@@ -19,6 +18,7 @@ import {
   campusDistribution,
   mockDepartments,
 } from "@/data/mock";
+import { Navbar } from "@/components/shared/layout/Navbar";
 
 type PortalKey = "admin" | "faculty" | "student" | "department" | "analytics";
 
@@ -255,47 +255,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-[#0B1120] text-[#0A1B3D] dark:text-[#F8FAFC]">
-      {/* Sticky Glass Navbar */}
-      <header className="border-b border-[#DFE8F8] dark:border-[#334155] bg-white/88 dark:bg-[#0B1120]/88 backdrop-blur-md sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex h-16 items-center justify-between gap-4">
-            <div className="flex items-center gap-2.5">
-              <span className="font-display text-2xl font-extrabold tracking-tight text-[#0A1B3D] dark:text-white">
-                Riphah
-              </span>
-              <span className="h-2 w-2 rounded-full bg-[#02BF8F]" aria-hidden="true" />
-              <span className="font-mono text-xs uppercase tracking-[0.12em] text-[#56657F] dark:text-[#94A3B8] hidden sm:block">
-                University Portal
-              </span>
-            </div>
-
-            <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#56657F] dark:text-[#CBD5E1]">
-              <a href="#portals" className="hover:text-[#0C54CD] dark:hover:text-[#38BDF8] transition-colors">
-                Portals
-              </a>
-              <a href="#showcase" className="hover:text-[#0C54CD] dark:hover:text-[#38BDF8] transition-colors">
-                Live BI
-              </a>
-              <a href="#how-we-work" className="hover:text-[#0C54CD] dark:hover:text-[#38BDF8] transition-colors">
-                Access Flow
-              </a>
-              <a href="#campuses" className="hover:text-[#0C54CD] dark:hover:text-[#38BDF8] transition-colors">
-                Campuses
-              </a>
-            </nav>
-
-            <div className="flex items-center gap-3">
-              <ThemeToggle showLabel />
-              <Link
-                href="/login"
-                className="px-5 py-2 rounded-full text-sm font-semibold bg-[#0C54CD] hover:bg-[#0A3F9E] text-white shadow-[0_8px_22px_rgba(12,84,205,0.28)] transition-all"
-              >
-                Sign In
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
+      <Navbar showNavLinks variant="landing" />
 
       <main className="flex-1">
         {/* Hero Section with Split Live Telemetry Feed */}
@@ -676,6 +636,7 @@ export default function Home() {
                   yKeys={currentShowcase.yKeys}
                   type={currentShowcase.type}
                   colors={currentShowcase.colors}
+                  showTimeFilter={activeShowcase === "admin" || activeShowcase === "faculty"}
                   formulaDescription={currentShowcase.formulaDescription}
                   formula={currentShowcase.formula}
                   height={270}

@@ -228,6 +228,44 @@ h1, h2, h3, h4 {
   display: none;
 }
 
+.modal-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #bfd3f5 transparent;
+}
+
+.modal-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.modal-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+  margin: 6px 0;
+}
+
+.modal-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #bfd3f5;
+  border-radius: 9999px;
+}
+
+.modal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #0c54cd;
+}
+
+:root.dark .modal-scrollbar,
+:root[data-theme="dark"] .modal-scrollbar {
+  scrollbar-color: #475569 transparent;
+}
+
+:root.dark .modal-scrollbar::-webkit-scrollbar-thumb,
+:root[data-theme="dark"] .modal-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #475569;
+}
+
+:root.dark .modal-scrollbar::-webkit-scrollbar-thumb:hover,
+:root[data-theme="dark"] .modal-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: #38bdf8;
+}
+
 @keyframes fade-in {
   from { opacity: 0; }
   to { opacity: 1; }

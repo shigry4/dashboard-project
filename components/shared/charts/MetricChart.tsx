@@ -17,7 +17,8 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
-import { ReactNode, useId, useState } from "react";
+import { ReactNode, useId, useMemo, useState } from "react";
+import { TimeRange, TIME_RANGE_OPTIONS, getFilteredChartData } from "@/lib/chartFilters";
 
 interface MetricChartProps {
   data: Record<string, unknown>[];
@@ -29,6 +30,9 @@ interface MetricChartProps {
   showLegend?: boolean;
   showGrid?: boolean;
   showTooltip?: boolean;
+  showTimeFilter?: boolean;
+  defaultTimeRange?: TimeRange;
+  timeSeriesData?: Partial<Record<TimeRange, Record<string, unknown>[]>>;
   formula?: string;
   formulaDescription?: string;
   formulaTitle?: string;
@@ -55,6 +59,9 @@ export function MetricChart({
   showLegend = yKeys.length > 1,
   showGrid = true,
   showTooltip = true,
+  showTimeFilter = false,
+  defaultTimeRange = "YTD",
+  timeSeriesData,
   formula,
   formulaDescription,
   formulaTitle = "How it's calculated",
@@ -62,63 +69,103 @@ export function MetricChart({
 }: MetricChartProps) {
   const gradientPrefix = useId().replace(/:/g, "");
   const [formulaOpen, setFormulaOpen] = useState(false);
+  const [timeRange, setTimeRange] = useState<TimeRange>(defaultTimeRange);
 
-  const formulaBadge = formula || formulaDescription ? (
-    <div className="flex justify-end mb-2">
-      <div
-        className="relative inline-block"
-        onMouseEnter={() => setFormulaOpen(true)}
-        onMouseLeave={() => setFormulaOpen(false)}
-      >
-        <button
-          type="button"
-          onClick={() => setFormulaOpen((prev) => !prev)}
-          onFocus={() => setFormulaOpen(true)}
-          onBlur={() => setFormulaOpen(false)}
-          aria-expanded={formulaOpen}
-          aria-label={`${formulaTitle}: ${formulaDescription ?? ""} ${formula ?? ""}`.trim()}
-          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#DFE8F8] dark:border-[#334155] bg-[#F3F7FF] hover:bg-[#DFE8F8]/70 dark:bg-[#0F172A] dark:hover:bg-[#1E293B] text-[#0C54CD] dark:text-[#38BDF8] text-xs font-medium transition-colors"
+  const filteredData = useMemo(() => {
+    if (!showTimeFilter) return data;
+    if (timeSeriesData?.[timeRange]) return timeSeriesData[timeRange]!;
+    return getFilteredChartData(data, xKey, yKeys, timeRange);
+  }, [data, xKey, yKeys, timeRange, showTimeFilter, timeSeriesData]);
+
+  const hasFormula = Boolean(formula || formulaDescription);
+  const chartToolbar = showTimeFilter || hasFormula ? (
+    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+      {showTimeFilter ? (
+        <div
+          role="group"
+          aria-label="Time range filter"
+          className="inline-flex items-center p-0.5 rounded-full bg-[#F3F7FF] dark:bg-[#0F172A] border border-[#DFE8F8] dark:border-[#334155]"
         >
-          <svg className="h-3.5 w-3.5 text-[#02BF8F]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>How it&apos;s calculated</span>
-        </button>
+          {TIME_RANGE_OPTIONS.map((option) => {
+            const active = timeRange === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setTimeRange(option.value)}
+                title={option.label}
+                aria-pressed={active}
+                className={`px-2.5 py-1 rounded-full font-mono text-[11px] font-semibold transition-all ${
+                  active
+                    ? "bg-[#0C54CD] text-white shadow-sm"
+                    : "text-[#56657F] dark:text-[#94A3B8] hover:text-[#0A1B3D] dark:hover:text-white"
+                }`}
+              >
+                {option.value === "7D" ? "7D" : option.value === "30D" ? "30D" : option.value}
+              </button>
+            );
+          })}
+        </div>
+      ) : (
+        <span />
+      )}
 
-        {formulaOpen && (
-          <div
-            role="tooltip"
-            className="absolute right-0 top-full mt-2 z-30 w-72 sm:w-80 rounded-xl bg-[#071433] border border-white/15 p-3.5 shadow-[0_18px_50px_rgba(7,20,51,0.45)] text-left"
+      {hasFormula && (
+        <div
+          className="relative inline-block"
+          onMouseEnter={() => setFormulaOpen(true)}
+          onMouseLeave={() => setFormulaOpen(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setFormulaOpen((prev) => !prev)}
+            onFocus={() => setFormulaOpen(true)}
+            onBlur={() => setFormulaOpen(false)}
+            aria-expanded={formulaOpen}
+            aria-label={`${formulaTitle}: ${formulaDescription ?? ""} ${formula ?? ""}`.trim()}
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#DFE8F8] dark:border-[#334155] bg-[#F3F7FF] hover:bg-[#DFE8F8]/70 dark:bg-[#0F172A] dark:hover:bg-[#1E293B] text-[#0C54CD] dark:text-[#38BDF8] text-xs font-medium transition-colors"
           >
-            <div className="flex items-center gap-1.5 mb-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#37DE68]" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#9FE8CF]">
-                {formulaTitle}
-              </span>
+            <svg className="h-3.5 w-3.5 text-[#02BF8F]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>How it&apos;s calculated</span>
+          </button>
+
+          {formulaOpen && (
+            <div
+              role="tooltip"
+              className="absolute right-0 top-full mt-2 z-30 w-72 sm:w-80 rounded-xl bg-[#071433] border border-white/15 p-3.5 shadow-[0_18px_50px_rgba(7,20,51,0.45)] text-left"
+            >
+              <div className="flex items-center gap-1.5 mb-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#37DE68]" />
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#9FE8CF]">
+                  {formulaTitle}
+                </span>
+              </div>
+              {formulaDescription && (
+                <p className="text-xs leading-relaxed text-[#E2E8F0] mb-2">
+                  {formulaDescription}
+                </p>
+              )}
+              {formula && (
+                <p className="font-mono text-[11px] leading-relaxed text-[#9FE8CF] bg-white/8 border border-white/10 rounded-lg px-2.5 py-1.5">
+                  {formula}
+                </p>
+              )}
             </div>
-            {formulaDescription && (
-              <p className="text-xs leading-relaxed text-[#E2E8F0] mb-2">
-                {formulaDescription}
-              </p>
-            )}
-            {formula && (
-              <p className="font-mono text-[11px] leading-relaxed text-[#9FE8CF] bg-white/8 border border-white/10 rounded-lg px-2.5 py-1.5">
-                {formula}
-              </p>
-            )}
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
     </div>
   ) : null;
   // For pie charts, we need to transform data differently
   const chartData = type === "pie"
-    ? data.map((item) => ({
+    ? filteredData.map((item, idx) => ({
         name: String(item[xKey]),
         value: Number(item[yKeys[0]]),
-        fill: colors[data.indexOf(item) % colors.length],
+        fill: colors[idx % colors.length],
       }))
-    : data.map((item) => ({
+    : filteredData.map((item) => ({
         ...item,
         [xKey]: item[xKey],
         ...yKeys.reduce((acc, key) => ({ ...acc, [key]: item[key] }), {}),
@@ -127,7 +174,7 @@ export function MetricChart({
   if (type === "pie") {
     return (
       <div className="w-full">
-        {formulaBadge}
+        {chartToolbar}
         <div className="w-full" style={{ height }}>
           <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -174,13 +221,24 @@ export function MetricChart({
 
   const ChartComponent = type === "bar" ? BarChart : type === "area" ? AreaChart : LineChart;
   const isSingleBar = type === "bar" && yKeys.length === 1;
+  const hasLongCategoryLabels =
+    chartData.length >= 5 &&
+    chartData.some((item) => String(item[xKey as keyof typeof item] ?? "").length > 8);
 
   return (
     <div className="w-full">
-      {formulaBadge}
+      {chartToolbar}
       <div className="w-full" style={{ height }}>
         <ResponsiveContainer width="100%" height="100%">
-        <ChartComponent data={chartData} margin={{ top: 10, right: showLegend ? 10 : 24, left: 0, bottom: 0 }}>
+        <ChartComponent
+          data={chartData}
+          margin={{
+            top: 10,
+            right: showLegend ? 10 : 24,
+            left: hasLongCategoryLabels ? 16 : 0,
+            bottom: hasLongCategoryLabels ? 8 : 0,
+          }}
+        >
           <defs>
             {yKeys.map((key, index) => {
               const color = colors[index % colors.length];
@@ -195,7 +253,16 @@ export function MetricChart({
           {showGrid && <CartesianGrid strokeDasharray="3 3" stroke="#DFE8F8" strokeOpacity={0.65} vertical={false} />}
           <XAxis
             dataKey={xKey}
-            tick={{ fill: "#56657F", fontSize: 12, fontFamily: "var(--font-inter), Inter, sans-serif" }}
+            interval={0}
+            angle={hasLongCategoryLabels ? -28 : 0}
+            textAnchor={hasLongCategoryLabels ? "end" : "middle"}
+            height={hasLongCategoryLabels ? 72 : 30}
+            tickMargin={hasLongCategoryLabels ? 6 : 4}
+            tick={{
+              fill: "#56657F",
+              fontSize: hasLongCategoryLabels ? 11 : 12,
+              fontFamily: "var(--font-inter), Inter, sans-serif",
+            }}
             axisLine={false}
             tickLine={false}
           />

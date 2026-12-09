@@ -127,6 +127,7 @@ export default function AdminAnalytics() {
               yKeys={["amount"]}
               type="pie"
               height={350}
+              showTimeFilter
               colors={["#3b82f6", "#10b981", "#f59e0b", "#ec4899", "#64748b"]}
               formulaDescription="Shows each revenue source's share of total annual university funding."
               formula="Share = (Category Funding ÷ Total Revenue) × 100%"

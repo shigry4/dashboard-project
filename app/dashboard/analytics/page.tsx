@@ -158,6 +158,7 @@ export default function AnalyticsDashboard() {
               yKeys={["amount"]}
               type="pie"
               height={300}
+              showTimeFilter
               colors={["#0C54CD", "#02BF8F", "#37DE68", "#7C3AED", "#D97706"]}
               formulaDescription="Shows annual university funding (in PKR Millions) across each revenue source."
               formula="Total Funding = Sum of PKR Millions per Category"

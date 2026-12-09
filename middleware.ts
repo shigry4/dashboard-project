@@ -67,8 +67,20 @@ export function middleware(request: NextRequest) {
 
   // Verify role has permission for the requested dashboard
   if (!hasRouteAccess(auth.role, pathname)) {
-    const fallbackUrl = getDefaultDashboard(auth.role);
-    return NextResponse.redirect(new URL(fallbackUrl, request.url));
+    const unauthorizedUrl = new URL("/unauthorized", request.url);
+    unauthorizedUrl.searchParams.set("attempted", pathname);
+    return NextResponse.redirect(unauthorizedUrl);
+  }
+
+  // Additional check for department heads - they can only access their own department
+  if (auth.role === "department_head" && pathname.startsWith("/dashboard/department/")) {
+    const deptPath = pathname.split("/")[3];
+    const userDept = getDepartmentForHead(auth.email).split("/")[3];
+    if (deptPath && deptPath !== userDept) {
+      const unauthorizedUrl = new URL("/unauthorized", request.url);
+      unauthorizedUrl.searchParams.set("attempted", pathname);
+      return NextResponse.redirect(unauthorizedUrl);
+    }
   }
 
   return NextResponse.next();

@@ -117,7 +117,7 @@ riphah-dashboard/
 - **Typography Utility Classes** (`app/globals.css` & `app/layout.tsx`):
   - Headings (`h1`–`h4`) default to `Sora` (`400, 600, 700, 800`, `-0.02em` tracking); `body` defaults to `Inter` (`300–700`); `.text-eyebrow` and `.text-telemetry` use `JetBrains Mono` (`400, 500, 600`).
   - `.text-hero` (`3.5rem`, Sora, 800), `.text-section` (`2.25rem`, Sora, 700), `.text-card-title` (`1.15rem`, Sora, 700), `.text-eyebrow` (`0.75rem`, JetBrains Mono, 600, uppercase), `.text-telemetry` (`0.75rem`, JetBrains Mono, 500), `.text-kpi` (`2.5rem`, Sora, 800).
-- **Chart Palette** (`MetricChart.tsx`): `#0C54CD`, `#02BF8F`, `#37DE68`, `#7C3AED`, `#D97706`, `#DC2626`, `#0A1B3D` (with `#DFE8F8` gridlines and `#071433` tooltips).
+- **Chart Palette & Interactive Features** (`MetricChart.tsx`, `lib/chartFilters.ts`): `#0C54CD`, `#02BF8F`, `#37DE68`, `#7C3AED`, `#D97706`, `#DC2626`, `#0A1B3D` (with `#DFE8F8` gridlines and `#071433` tooltips). Includes built-in `7D` / `30D` / `MTD` / `YTD` time-range filters and plain-English `"How it's calculated"` formula tooltips.
 
 ## Known Gaps & Implementation Notes
 

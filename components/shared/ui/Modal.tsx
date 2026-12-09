@@ -24,6 +24,11 @@ export function Modal({
 }: ModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
   const previousActiveElement = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   const sizeClasses = {
     sm: "max-w-md",
@@ -46,7 +51,7 @@ export function Modal({
 
       const handleKeyDown = (e: KeyboardEvent) => {
         if (e.key === "Escape") {
-          onClose();
+          onCloseRef.current();
         }
         // Tab trap
         if (e.key === "Tab" && modalRef.current) {
@@ -58,12 +63,14 @@ export function Modal({
           const firstElement = focusableElements[0];
           const lastElement = focusableElements[focusableElements.length - 1];
 
-          if (e.shiftKey && document.activeElement === firstElement) {
-            e.preventDefault();
-            lastElement.focus();
-          } else if (!e.shiftKey && document.activeElement === lastElement) {
-            e.preventDefault();
-            firstElement.focus();
+          if (firstElement && lastElement) {
+            if (e.shiftKey && document.activeElement === firstElement) {
+              e.preventDefault();
+              lastElement.focus();
+            } else if (!e.shiftKey && document.activeElement === lastElement) {
+              e.preventDefault();
+              firstElement.focus();
+            }
           }
         }
       };
@@ -75,7 +82,7 @@ export function Modal({
         previousActiveElement.current?.focus();
       };
     }
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -94,11 +101,11 @@ export function Modal({
       />
 
       {/* Modal */}
-      <div className="flex min-h-full items-center justify-center p-4">
+      <div className="relative z-10 flex min-h-full items-center justify-center p-4 pointer-events-none">
         <div
           ref={modalRef}
           tabIndex={-1}
-          className={`w-full ${sizeClasses[size]} bg-white dark:bg-[#1E293B] rounded-2xl shadow-[0_24px_48px_rgba(10,27,61,0.15)] border border-[#DFE8F8] dark:border-[#334155] overflow-hidden animate-in fade-in zoom-in-95 duration-200`}
+          className={`pointer-events-auto w-full ${sizeClasses[size]} bg-white dark:bg-[#1E293B] rounded-2xl shadow-[0_24px_48px_rgba(10,27,61,0.15)] border border-[#DFE8F8] dark:border-[#334155] overflow-hidden animate-in fade-in zoom-in-95 duration-200`}
         >
           {/* Header */}
           <div className="flex items-start justify-between p-6 border-b border-[#DFE8F8] dark:border-[#334155]">
@@ -122,7 +129,7 @@ export function Modal({
           </div>
 
           {/* Content */}
-          <div className="p-6">{children}</div>
+          <div className="p-6 max-h-[calc(100vh-12rem)] overflow-y-auto modal-scrollbar">{children}</div>
         </div>
       </div>
     </div>

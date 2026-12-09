@@ -3,11 +3,96 @@
 import { useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/shared/ui/Card";
 import { PageHeader, PrimaryButton } from "@/components/shared/ui/PageHeader";
-import { adminDepartmentRows } from "@/data/mock/sections";
+import { Modal } from "@/components/shared/ui/Modal";
+import { adminDepartmentRows, AdminDepartmentRow } from "@/data/mock/sections";
+import { Loader2 } from "lucide-react";
 
 export default function AdminDepartments() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "Active" | "Review" | "Accredited">("all");
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const [formData, setFormData] = useState({
+    name: "",
+    code: "",
+    head: "",
+    faculty: "",
+    students: "",
+    courses: "",
+    budget: "",
+    campus: "Islamabad",
+    utilization: "",
+    status: "Active" as "Active" | "Review" | "Accredited",
+  });
+
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (formErrors[field]) {
+      setFormErrors((prev) => ({ ...prev, [field]: "" }));
+    }
+  };
+
+  const validateForm = () => {
+    const errors: Record<string, string> = {};
+    if (!formData.name.trim()) errors.name = "Department name is required";
+    if (!formData.code.trim()) errors.code = "Department code is required";
+    if (!formData.head.trim()) errors.head = "Department head is required";
+    if (!formData.faculty) errors.faculty = "Faculty count is required";
+    if (!formData.students) errors.students = "Student count is required";
+    if (!formData.courses) errors.courses = "Course count is required";
+    if (!formData.budget) errors.budget = "Budget is required";
+    if (!formData.utilization) errors.utilization = "Utilization is required";
+    return errors;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const errors = validateForm();
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+
+    setIsSubmitting(true);
+    await new Promise((resolve) => setTimeout(resolve, 800));
+
+    const newDept: AdminDepartmentRow = {
+      id: formData.code.toLowerCase(),
+      code: formData.code.toUpperCase(),
+      name: formData.name,
+      head: formData.head,
+      faculty: Number(formData.faculty),
+      students: Number(formData.students),
+      courses: Number(formData.courses),
+      budget: Number(formData.budget),
+      campus: formData.campus,
+      utilization: Number(formData.utilization),
+      status: formData.status,
+    };
+
+    adminDepartmentRows.unshift(newDept);
+
+    setIsSubmitting(false);
+    setIsModalOpen(false);
+    setSuccessMessage(`Department "${formData.name}" added successfully.`);
+    setFormData({
+      name: "",
+      code: "",
+      head: "",
+      faculty: "",
+      students: "",
+      courses: "",
+      budget: "",
+      campus: "Islamabad",
+      utilization: "",
+      status: "Active",
+    });
+    setFormErrors({});
+  };
 
   const filteredDepartments = adminDepartmentRows.filter((dept) => {
     const matchesSearch =
@@ -36,7 +121,7 @@ export default function AdminDepartments() {
         title="Departments"
         description="Manage all university departments and their configurations"
         actions={
-          <PrimaryButton>
+          <PrimaryButton onClick={() => setIsModalOpen(true)}>
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
             </svg>
@@ -44,6 +129,19 @@ export default function AdminDepartments() {
           </PrimaryButton>
         }
       />
+
+      {successMessage && (
+        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#ECFDF5] dark:bg-emerald-900/30 border border-[#A7F3D0] dark:border-emerald-800/50 text-[#047857] dark:text-[#34D399] text-sm">
+          <span>{successMessage}</span>
+          <button
+            type="button"
+            onClick={() => setSuccessMessage(null)}
+            className="text-xs font-mono uppercase tracking-[0.08em] hover:underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       <Card>
         <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4">
@@ -171,6 +269,175 @@ export default function AdminDepartments() {
           </div>
         </CardContent>
       </Card>
+
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title="Add New Department"
+        description="Fill in the details below to create a new university department."
+        size="lg"
+      >
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="grid gap-4 md:grid-cols-2">
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-[#0A1B3D] dark:text-white">Department Name <span className="text-red-500">*</span></label>
+              <input
+                type="text"
+                value={formData.name}
+                onChange={(e) => handleInputChange("name", e.target.value)}
+                className={`w-full px-4 py-2 border rounded-xl bg-white dark:bg-[#0F172A] text-[#0A1B3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0C54CD] transition-all ${
+                  formErrors.name ? "border-red-500" : "border-[#DFE8F8] dark:border-[#334155]"
+                }`}
+                placeholder="Artificial Intelligence"
+              />
+              {formErrors.name && <p className="text-sm text-red-500">{formErrors.name}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-[#0A1B3D] dark:text-white">Department Code <span className="text-red-500">*</span></label>
+              <input
+                type="text"
+                value={formData.code}
+                onChange={(e) => handleInputChange("code", e.target.value)}
+                className={`w-full px-4 py-2 border rounded-xl bg-white dark:bg-[#0F172A] text-[#0A1B3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0C54CD] transition-all ${
+                  formErrors.code ? "border-red-500" : "border-[#DFE8F8] dark:border-[#334155]"
+                }`}
+                placeholder="AI"
+              />
+              {formErrors.code && <p className="text-sm text-red-500">{formErrors.code}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-[#0A1B3D] dark:text-white">Department Head <span className="text-red-500">*</span></label>
+              <input
+                type="text"
+                value={formData.head}
+                onChange={(e) => handleInputChange("head", e.target.value)}
+                className={`w-full px-4 py-2 border rounded-xl bg-white dark:bg-[#0F172A] text-[#0A1B3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0C54CD] transition-all ${
+                  formErrors.head ? "border-red-500" : "border-[#DFE8F8] dark:border-[#334155]"
+                }`}
+                placeholder="Dr. John Doe"
+              />
+              {formErrors.head && <p className="text-sm text-red-500">{formErrors.head}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-[#0A1B3D] dark:text-white">Campus <span className="text-red-500">*</span></label>
+              <select
+                value={formData.campus}
+                onChange={(e) => handleInputChange("campus", e.target.value)}
+                className="w-full px-4 py-2 border border-[#DFE8F8] dark:border-[#334155] rounded-xl bg-white dark:bg-[#0F172A] text-[#0A1B3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0C54CD] transition-all"
+              >
+                <option value="Islamabad">Islamabad</option>
+                <option value="Lahore">Lahore</option>
+                <option value="Faisalabad">Faisalabad</option>
+                <option value="Rawalpindi">Rawalpindi</option>
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-[#0A1B3D] dark:text-white">Faculty Count <span className="text-red-500">*</span></label>
+              <input
+                type="number"
+                value={formData.faculty}
+                onChange={(e) => handleInputChange("faculty", e.target.value)}
+                className={`w-full px-4 py-2 border rounded-xl bg-white dark:bg-[#0F172A] text-[#0A1B3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0C54CD] transition-all ${
+                  formErrors.faculty ? "border-red-500" : "border-[#DFE8F8] dark:border-[#334155]"
+                }`}
+                placeholder="20"
+              />
+              {formErrors.faculty && <p className="text-sm text-red-500">{formErrors.faculty}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-[#0A1B3D] dark:text-white">Student Count <span className="text-red-500">*</span></label>
+              <input
+                type="number"
+                value={formData.students}
+                onChange={(e) => handleInputChange("students", e.target.value)}
+                className={`w-full px-4 py-2 border rounded-xl bg-white dark:bg-[#0F172A] text-[#0A1B3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0C54CD] transition-all ${
+                  formErrors.students ? "border-red-500" : "border-[#DFE8F8] dark:border-[#334155]"
+                }`}
+                placeholder="500"
+              />
+              {formErrors.students && <p className="text-sm text-red-500">{formErrors.students}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-[#0A1B3D] dark:text-white">Courses Count <span className="text-red-500">*</span></label>
+              <input
+                type="number"
+                value={formData.courses}
+                onChange={(e) => handleInputChange("courses", e.target.value)}
+                className={`w-full px-4 py-2 border rounded-xl bg-white dark:bg-[#0F172A] text-[#0A1B3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0C54CD] transition-all ${
+                  formErrors.courses ? "border-red-500" : "border-[#DFE8F8] dark:border-[#334155]"
+                }`}
+                placeholder="25"
+              />
+              {formErrors.courses && <p className="text-sm text-red-500">{formErrors.courses}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-[#0A1B3D] dark:text-white">Budget (PKR Millions) <span className="text-red-500">*</span></label>
+              <input
+                type="number"
+                value={formData.budget}
+                onChange={(e) => handleInputChange("budget", e.target.value)}
+                className={`w-full px-4 py-2 border rounded-xl bg-white dark:bg-[#0F172A] text-[#0A1B3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0C54CD] transition-all ${
+                  formErrors.budget ? "border-red-500" : "border-[#DFE8F8] dark:border-[#334155]"
+                }`}
+                placeholder="30"
+              />
+              {formErrors.budget && <p className="text-sm text-red-500">{formErrors.budget}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-[#0A1B3D] dark:text-white">Budget Utilization (%) <span className="text-red-500">*</span></label>
+              <input
+                type="number"
+                value={formData.utilization}
+                onChange={(e) => handleInputChange("utilization", e.target.value)}
+                className={`w-full px-4 py-2 border rounded-xl bg-white dark:bg-[#0F172A] text-[#0A1B3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0C54CD] transition-all ${
+                  formErrors.utilization ? "border-red-500" : "border-[#DFE8F8] dark:border-[#334155]"
+                }`}
+                placeholder="75"
+              />
+              {formErrors.utilization && <p className="text-sm text-red-500">{formErrors.utilization}</p>}
+            </div>
+
+            <div className="space-y-2">
+              <label className="block text-sm font-medium text-[#0A1B3D] dark:text-white">Status <span className="text-red-500">*</span></label>
+              <select
+                value={formData.status}
+                onChange={(e) => handleInputChange("status", e.target.value as any)}
+                className="w-full px-4 py-2 border border-[#DFE8F8] dark:border-[#334155] rounded-xl bg-white dark:bg-[#0F172A] text-[#0A1B3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0C54CD] transition-all"
+              >
+                <option value="Active">Active</option>
+                <option value="Review">Under Review</option>
+                <option value="Accredited">Accredited</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#DFE8F8] dark:border-[#334155]">
+            <button
+              type="button"
+              onClick={() => setIsModalOpen(false)}
+              className="px-4 py-2 border border-[#DFE8F8] dark:border-[#334155] text-[#56657F] dark:text-[#CBD5E1] rounded-xl hover:bg-[#F3F7FF] dark:hover:bg-[#0F172A] transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="px-4 py-2 bg-[#0C54CD] hover:bg-[#0A3F9E] text-white rounded-xl shadow-[0_8px_22px_rgba(12,84,205,0.28)] transition-all disabled:opacity-50 flex items-center gap-2"
+            >
+              {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              {isSubmitting ? "Creating..." : "Create Department"}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

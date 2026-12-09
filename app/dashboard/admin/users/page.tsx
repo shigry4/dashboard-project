@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/shared/ui
 import { PageHeader, PrimaryButton } from "@/components/shared/ui/PageHeader";
 import { Modal, ConfirmModal } from "@/components/shared/ui/Modal";
 import { mockUsers, mockDepartments, mockFaculty, mockStudents } from "@/data/mock";
-import { User, UserRole, FacultyDesignation } from "@/data/types";
+import { User, UserRole, FacultyDesignation, Faculty, Student } from "@/data/types";
 import { User as UserIcon, Mail, Shield, Building2, Calendar, Loader2, Eye, Edit2, Trash2 } from "lucide-react";
 
 interface SortIconProps {
@@ -31,6 +31,7 @@ function SortIcon({ sortKey, sortConfig }: SortIconProps) {
 interface UserWithDetails extends User {
   departmentName?: string;
   designation?: string;
+  rawDesignation?: FacultyDesignation;
   program?: string;
   studentId?: string;
   cgpa?: number;
@@ -60,16 +61,17 @@ const DESIGNATION_OPTIONS: FacultyDesignation[] = [
   "visiting_faculty",
 ];
 
-function getUserDetails(user: User): UserWithDetails {
+function getUserDetails(user: User, facultyList: Faculty[], studentList: Student[]): UserWithDetails {
   const base = { ...user };
 
   if (user.role === "faculty" && user.departmentId) {
-    const faculty = mockFaculty.find((f) => f.userId === user.id);
+    const faculty = facultyList.find((f) => f.userId === user.id);
     const dept = mockDepartments.find((d) => d.id === user.departmentId);
     return {
       ...base,
       departmentName: dept?.name,
-      designation: faculty?.designation?.replace("_", " "),
+      designation: faculty?.designation?.replace(/_/g, " "),
+      rawDesignation: faculty?.designation,
       employeeId: faculty?.employeeId,
       specialization: faculty?.specialization,
       phone: faculty?.phone,
@@ -79,7 +81,7 @@ function getUserDetails(user: User): UserWithDetails {
   }
 
   if (user.role === "student" && user.departmentId) {
-    const student = mockStudents.find((s) => s.userId === user.id);
+    const student = studentList.find((s) => s.userId === user.id);
     const dept = mockDepartments.find((d) => d.id === user.departmentId);
     return {
       ...base,
@@ -92,12 +94,19 @@ function getUserDetails(user: User): UserWithDetails {
     };
   }
 
-  if (user.role === "department_head" && user.departmentId) {
-    const dept = mockDepartments.find((d) => d.id === user.departmentId);
+  if (user.role === "department_head") {
+    const faculty = facultyList.find((f) => f.userId === user.id);
+    const dept = user.departmentId ? mockDepartments.find((d) => d.id === user.departmentId) : undefined;
     return {
       ...base,
       departmentName: dept?.name,
       designation: "Department Head",
+      rawDesignation: faculty?.designation,
+      employeeId: faculty?.employeeId,
+      specialization: faculty?.specialization,
+      phone: faculty?.phone,
+      office: faculty?.office,
+      hireDate: faculty?.hireDate,
     };
   }
 
@@ -105,6 +114,13 @@ function getUserDetails(user: User): UserWithDetails {
     return {
       ...base,
       designation: "System Administrator",
+    };
+  }
+
+  if (user.role === "registrar") {
+    return {
+      ...base,
+      designation: "University Registrar",
     };
   }
 
@@ -144,10 +160,17 @@ const initialFormData = {
 
 type FormData = typeof initialFormData;
 
+const PAGE_SIZE = 5;
+
 export default function UserManagement() {
+  const [users, setUsers] = useState<User[]>(() => [...mockUsers]);
+  const [facultyList, setFacultyList] = useState<Faculty[]>(() => [...mockFaculty]);
+  const [studentList, setStudentList] = useState<Student[]>(() => [...mockStudents]);
   const [searchTerm, setSearchTerm] = useState("");
   const [roleFilter, setRoleFilter] = useState<UserRole | "all">("all");
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: "asc" | "desc" }>({ key: "name", direction: "asc" });
+  const [currentPage, setCurrentPage] = useState(1);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   // Modal states
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -161,7 +184,10 @@ export default function UserManagement() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [editMode, setEditMode] = useState(false);
 
-  const enrichedUsers = useMemo(() => mockUsers.map(getUserDetails), []);
+  const enrichedUsers = useMemo(
+    () => users.map((u) => getUserDetails(u, facultyList, studentList)),
+    [users, facultyList, studentList]
+  );
 
   const filteredUsers = useMemo(() => {
     return enrichedUsers.filter((user) => {
@@ -201,11 +227,19 @@ export default function UserManagement() {
     });
   }, [filteredUsers, sortConfig]);
 
+  const totalPages = Math.max(1, Math.ceil(sortedUsers.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedUsers = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return sortedUsers.slice(start, start + PAGE_SIZE);
+  }, [sortedUsers, safePage]);
+
   const handleSort = (key: string) => {
     setSortConfig((prev) => ({
       key,
       direction: prev.key === key && prev.direction === "asc" ? "desc" : "asc",
     }));
+    setCurrentPage(1);
   };
 
   // Form handling
@@ -220,7 +254,7 @@ export default function UserManagement() {
       errors.email = "Email is required";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
       errors.email = "Invalid email format";
-    } else if (mockUsers.some((u) => u.email === data.email && u.id !== (editMode ? selectedUser?.id : ""))) {
+    } else if (users.some((u) => u.email.toLowerCase() === data.email.trim().toLowerCase() && u.id !== (editMode ? selectedUser?.id : ""))) {
       errors.email = "Email already exists";
     }
 
@@ -255,7 +289,7 @@ export default function UserManagement() {
     }
 
     return errors;
-  }, [editMode, selectedUser?.id]);
+  }, [editMode, selectedUser?.id, users]);
 
   const handleInputChange = (field: keyof FormData, value: string | number) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -279,23 +313,22 @@ export default function UserManagement() {
   const openEditModal = (user: UserWithDetails) => {
     setEditMode(true);
     setSelectedUser(user);
-    const details = getUserDetails(user);
     setFormData({
       name: user.name,
       email: user.email,
       role: user.role,
       password: "",
       departmentId: user.departmentId || "",
-      employeeId: details.employeeId || "",
-      designation: (details.designation as FacultyDesignation) || "assistant_professor",
-      specialization: details.specialization?.join(", ") || "",
-      phone: details.phone || "",
-      office: details.office || "",
-      hireDate: details.hireDate || "",
-      studentId: details.studentId || "",
-      program: details.program || "",
-      batch: String(details.batch || ""),
-      semester: details.semester || 1,
+      employeeId: user.employeeId || "",
+      designation: user.rawDesignation || "assistant_professor",
+      specialization: user.specialization?.join(", ") || "",
+      phone: user.phone || "",
+      office: user.office || "",
+      hireDate: user.hireDate || "",
+      studentId: user.studentId || "",
+      program: user.program || "",
+      batch: user.batch ? String(user.batch) : "",
+      semester: user.semester || 1,
     });
     setFormErrors({});
     setIsEditModalOpen(true);
@@ -322,132 +355,159 @@ export default function UserManagement() {
     setIsSubmitting(true);
 
     // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await new Promise((resolve) => setTimeout(resolve, 400));
+
+    const nowIso = new Date().toISOString();
+    const specs = formData.specialization.split(",").map((s) => s.trim()).filter(Boolean);
 
     if (editMode && selectedUser) {
-      // Update user
-      const userIndex = mockUsers.findIndex((u) => u.id === selectedUser.id);
-      if (userIndex !== -1) {
-        mockUsers[userIndex] = {
-          ...mockUsers[userIndex],
-          name: formData.name,
-          email: formData.email,
-          role: formData.role,
-          departmentId: formData.departmentId || undefined,
-          updatedAt: new Date().toISOString(),
-        };
-      }
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === selectedUser.id
+            ? {
+                ...u,
+                name: formData.name.trim(),
+                email: formData.email.trim(),
+                role: formData.role,
+                departmentId: formData.departmentId || undefined,
+                updatedAt: nowIso,
+              }
+            : u
+        )
+      );
 
-      // Update related faculty/student data
       if (formData.role === "faculty" || formData.role === "department_head") {
-        const facultyIndex = mockFaculty.findIndex((f) => f.userId === selectedUser.id);
-        if (facultyIndex !== -1) {
-          mockFaculty[facultyIndex] = {
-            ...mockFaculty[facultyIndex],
-            employeeId: formData.employeeId,
-            departmentId: formData.departmentId,
-            designation: formData.designation,
-            specialization: formData.specialization.split(",").map(s => s.trim()).filter(Boolean),
-            phone: formData.phone,
-            office: formData.office,
-            hireDate: formData.hireDate,
-          };
-        } else {
-          // Create new faculty entry
-          mockFaculty.push({
+        setFacultyList((prev) => {
+          const exists = prev.some((f) => f.userId === selectedUser.id);
+          if (exists) {
+            return prev.map((f) =>
+              f.userId === selectedUser.id
+                ? {
+                    ...f,
+                    employeeId: formData.employeeId.trim(),
+                    departmentId: formData.departmentId,
+                    designation: formData.designation,
+                    specialization: specs,
+                    phone: formData.phone,
+                    office: formData.office,
+                    hireDate: formData.hireDate,
+                  }
+                : f
+            );
+          }
+          return [
+            ...prev,
+            {
+              id: `f${Date.now()}`,
+              userId: selectedUser.id,
+              employeeId: formData.employeeId.trim(),
+              departmentId: formData.departmentId,
+              designation: formData.designation,
+              specialization: specs,
+              courses: [],
+              officeHours: [],
+              phone: formData.phone,
+              office: formData.office,
+              hireDate: formData.hireDate,
+              status: "active",
+            },
+          ];
+        });
+      } else if (formData.role === "student") {
+        setStudentList((prev) => {
+          const exists = prev.some((s) => s.userId === selectedUser.id);
+          if (exists) {
+            return prev.map((s) =>
+              s.userId === selectedUser.id
+                ? {
+                    ...s,
+                    studentId: formData.studentId.trim(),
+                    departmentId: formData.departmentId,
+                    program: formData.program.trim(),
+                    batch: Number(formData.batch),
+                    semester: formData.semester,
+                  }
+                : s
+            );
+          }
+          return [
+            ...prev,
+            {
+              id: `s${Date.now()}`,
+              userId: selectedUser.id,
+              studentId: formData.studentId.trim(),
+              departmentId: formData.departmentId,
+              program: formData.program.trim(),
+              batch: Number(formData.batch),
+              semester: formData.semester,
+              cgpa: 0,
+              totalCredits: 0,
+              status: "active",
+              enrollmentDate: nowIso.split("T")[0],
+              expectedGraduation: "",
+            },
+          ];
+        });
+      }
+      setStatusMessage(`Updated user "${formData.name.trim()}".`);
+    } else {
+      const newUserId = `u${Date.now()}`;
+      const newUser: User = {
+        id: newUserId,
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        role: formData.role,
+        departmentId: formData.departmentId || undefined,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      setUsers((prev) => [newUser, ...prev]);
+
+      if (formData.role === "faculty" || formData.role === "department_head") {
+        setFacultyList((prev) => [
+          ...prev,
+          {
             id: `f${Date.now()}`,
-            userId: selectedUser.id,
-            employeeId: formData.employeeId,
+            userId: newUserId,
+            employeeId: formData.employeeId.trim(),
             departmentId: formData.departmentId,
             designation: formData.designation,
-            specialization: formData.specialization.split(",").map(s => s.trim()).filter(Boolean),
+            specialization: specs,
             courses: [],
             officeHours: [],
             phone: formData.phone,
             office: formData.office,
             hireDate: formData.hireDate,
             status: "active",
-          });
-        }
+          },
+        ]);
       } else if (formData.role === "student") {
-        const studentIndex = mockStudents.findIndex((s) => s.userId === selectedUser.id);
-        if (studentIndex !== -1) {
-          mockStudents[studentIndex] = {
-            ...mockStudents[studentIndex],
-            studentId: formData.studentId,
-            departmentId: formData.departmentId,
-            program: formData.program,
-            batch: Number(formData.batch),
-            semester: formData.semester,
-          };
-        } else {
-          // Create new student entry
-          mockStudents.push({
+        setStudentList((prev) => [
+          ...prev,
+          {
             id: `s${Date.now()}`,
-            userId: selectedUser.id,
-            studentId: formData.studentId,
+            userId: newUserId,
+            studentId: formData.studentId.trim(),
             departmentId: formData.departmentId,
-            program: formData.program,
+            program: formData.program.trim(),
             batch: Number(formData.batch),
             semester: formData.semester,
             cgpa: 0,
             totalCredits: 0,
             status: "active",
-            enrollmentDate: new Date().toISOString().split("T")[0],
+            enrollmentDate: nowIso.split("T")[0],
             expectedGraduation: "",
-          });
-        }
+          },
+        ]);
       }
-    } else {
-      // Create new user
-      const newUser: User = {
-        id: `u${Date.now()}`,
-        name: formData.name,
-        email: formData.email,
-        role: formData.role,
-        departmentId: formData.departmentId || undefined,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-      mockUsers.push(newUser);
-
-      // Create related faculty/student data
-      if (formData.role === "faculty" || formData.role === "department_head") {
-        mockFaculty.push({
-          id: `f${Date.now()}`,
-          userId: newUser.id,
-          employeeId: formData.employeeId,
-          departmentId: formData.departmentId,
-          designation: formData.designation,
-          specialization: formData.specialization.split(",").map(s => s.trim()).filter(Boolean),
-          courses: [],
-          officeHours: [],
-          phone: formData.phone,
-          office: formData.office,
-          hireDate: formData.hireDate,
-          status: "active",
-        });
-      } else if (formData.role === "student") {
-        mockStudents.push({
-          id: `s${Date.now()}`,
-          userId: newUser.id,
-          studentId: formData.studentId,
-          departmentId: formData.departmentId,
-          program: formData.program,
-          batch: Number(formData.batch),
-          semester: formData.semester,
-          cgpa: 0,
-          totalCredits: 0,
-          status: "active",
-          enrollmentDate: new Date().toISOString().split("T")[0],
-          expectedGraduation: "",
-        });
-      }
+      setCurrentPage(1);
+      setStatusMessage(`Added user "${newUser.name}".`);
     }
 
     setIsSubmitting(false);
     setIsAddModalOpen(false);
     setIsEditModalOpen(false);
+    setSelectedUser(null);
     resetForm();
   };
 
@@ -455,24 +515,13 @@ export default function UserManagement() {
     if (!userToDelete) return;
 
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    await new Promise((resolve) => setTimeout(resolve, 350));
 
-    const userIndex = mockUsers.findIndex((u) => u.id === userToDelete.id);
-    if (userIndex !== -1) {
-      mockUsers.splice(userIndex, 1);
-    }
+    setUsers((prev) => prev.filter((u) => u.id !== userToDelete.id));
+    setFacultyList((prev) => prev.filter((f) => f.userId !== userToDelete.id));
+    setStudentList((prev) => prev.filter((s) => s.userId !== userToDelete.id));
 
-    // Also remove related faculty/student data
-    const facultyIndex = mockFaculty.findIndex((f) => f.userId === userToDelete.id);
-    if (facultyIndex !== -1) {
-      mockFaculty.splice(facultyIndex, 1);
-    }
-
-    const studentIndex = mockStudents.findIndex((s) => s.userId === userToDelete.id);
-    if (studentIndex !== -1) {
-      mockStudents.splice(studentIndex, 1);
-    }
-
+    setStatusMessage(`Deleted user "${userToDelete.name}".`);
     setIsSubmitting(false);
     setIsDeleteModalOpen(false);
     setUserToDelete(null);
@@ -527,6 +576,19 @@ export default function UserManagement() {
         }
       />
 
+      {statusMessage && (
+        <div className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-[#ECFDF5] dark:bg-emerald-900/30 border border-[#A7F3D0] dark:border-emerald-800/50 text-[#047857] dark:text-[#34D399] text-sm">
+          <span>{statusMessage}</span>
+          <button
+            type="button"
+            onClick={() => setStatusMessage(null)}
+            className="text-xs font-mono uppercase tracking-[0.08em] hover:underline"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       <Card>
         <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4">
           <CardTitle>All Users</CardTitle>
@@ -539,13 +601,19 @@ export default function UserManagement() {
                 type="text"
                 placeholder="Search users..."
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setCurrentPage(1);
+                }}
                 className="w-full pl-10 pr-4 py-2 border border-[#DFE8F8] dark:border-[#334155] rounded-xl bg-white dark:bg-[#0F172A] text-[#0A1B3D] dark:text-white placeholder-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#0C54CD] focus:border-transparent transition-all"
               />
             </div>
             <select
               value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value as UserRole | "all")}
+              onChange={(e) => {
+                setRoleFilter(e.target.value as UserRole | "all");
+                setCurrentPage(1);
+              }}
               className="px-4 py-2 border border-[#DFE8F8] dark:border-[#334155] rounded-xl bg-white dark:bg-[#0F172A] text-[#0A1B3D] dark:text-white focus:outline-none focus:ring-2 focus:ring-[#0C54CD] focus:border-transparent min-w-[150px] transition-all"
             >
               <option value="all">All Roles</option>
@@ -562,30 +630,29 @@ export default function UserManagement() {
             <table className="w-full">
               <thead>
                 <tr className="text-left font-mono text-xs uppercase tracking-[0.08em] text-[#56657F] dark:text-[#94A3B8] border-b border-[#DFE8F8] dark:border-[#334155]">
-                  <th className="pb-3 font-medium cursor-pointer hover:text-[#0A1B3D] dark:hover:text-white flex items-center gap-1" onClick={() => handleSort("name")}>
-                    Name <SortIcon sortKey="name" sortConfig={sortConfig} />
+                  <th className="pb-3 font-medium cursor-pointer hover:text-[#0A1B3D] dark:hover:text-white" onClick={() => handleSort("name")}>
+                    <div className="flex items-center gap-1">Name <SortIcon sortKey="name" sortConfig={sortConfig} /></div>
                   </th>
-                  <th className="pb-3 font-medium cursor-pointer hover:text-[#0A1B3D] dark:hover:text-white flex items-center gap-1" onClick={() => handleSort("email")}>
-                    Email <SortIcon sortKey="email" sortConfig={sortConfig} />
+                  <th className="pb-3 font-medium cursor-pointer hover:text-[#0A1B3D] dark:hover:text-white" onClick={() => handleSort("email")}>
+                    <div className="flex items-center gap-1">Email <SortIcon sortKey="email" sortConfig={sortConfig} /></div>
                   </th>
-                  <th className="pb-3 font-medium cursor-pointer hover:text-[#0A1B3D] dark:hover:text-white flex items-center gap-1" onClick={() => handleSort("role")}>
-                    Role <SortIcon sortKey="role" sortConfig={sortConfig} />
+                  <th className="pb-3 font-medium cursor-pointer hover:text-[#0A1B3D] dark:hover:text-white" onClick={() => handleSort("role")}>
+                    <div className="flex items-center gap-1">Role <SortIcon sortKey="role" sortConfig={sortConfig} /></div>
                   </th>
-                  <th className="pb-3 font-medium cursor-pointer hover:text-[#0A1B3D] dark:hover:text-white flex items-center gap-1" onClick={() => handleSort("departmentName")}>
-                    Department <SortIcon sortKey="departmentName" sortConfig={sortConfig} />
+                  <th className="pb-3 font-medium cursor-pointer hover:text-[#0A1B3D] dark:hover:text-white" onClick={() => handleSort("departmentName")}>
+                    <div className="flex items-center gap-1">Department <SortIcon sortKey="departmentName" sortConfig={sortConfig} /></div>
                   </th>
-                  <th className="pb-3 font-medium cursor-pointer hover:text-[#0A1B3D] dark:hover:text-white flex items-center gap-1" onClick={() => handleSort("designation")}>
-                    Designation <SortIcon sortKey="designation" sortConfig={sortConfig} />
+                  <th className="pb-3 font-medium cursor-pointer hover:text-[#0A1B3D] dark:hover:text-white" onClick={() => handleSort("designation")}>
+                    <div className="flex items-center gap-1">Designation <SortIcon sortKey="designation" sortConfig={sortConfig} /></div>
                   </th>
-                  <th className="pb-3 font-medium cursor-pointer hover:text-[#0A1B3D] dark:hover:text-white flex items-center gap-1" onClick={() => handleSort("createdAt")}>
-                    Joined <SortIcon sortKey="createdAt" sortConfig={sortConfig} />
+                  <th className="pb-3 font-medium cursor-pointer hover:text-[#0A1B3D] dark:hover:text-white" onClick={() => handleSort("createdAt")}>
+                    <div className="flex items-center gap-1">Joined <SortIcon sortKey="createdAt" sortConfig={sortConfig} /></div>
                   </th>
                   <th className="pb-3 font-medium text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#DFE8F8] dark:divide-[#334155]">
-                {sortedUsers.map((user) => {
-                  const details = getUserDetails(user);
+                {paginatedUsers.map((user) => {
                   const roleBadge = getRoleBadge(user.role);
                   return (
                     <tr key={user.id} className="hover:bg-[#F3F7FF] dark:hover:bg-[#0F172A]/60 transition-colors">
@@ -598,11 +665,11 @@ export default function UserManagement() {
                           </div>
                           <div>
                             <p className="text-sm font-medium text-[#0A1B3D] dark:text-white">{user.name}</p>
-                            {details.studentId && (
-                              <p className="text-xs text-[#64748B] dark:text-[#94A3B8] font-mono">{details.studentId}</p>
+                            {user.studentId && (
+                              <p className="text-xs text-[#64748B] dark:text-[#94A3B8] font-mono">{user.studentId}</p>
                             )}
-                            {details.employeeId && (
-                              <p className="text-xs text-[#64748B] dark:text-[#94A3B8] font-mono">{details.employeeId}</p>
+                            {user.employeeId && (
+                              <p className="text-xs text-[#64748B] dark:text-[#94A3B8] font-mono">{user.employeeId}</p>
                             )}
                           </div>
                         </div>
@@ -613,9 +680,9 @@ export default function UserManagement() {
                           {roleBadge.label}
                         </span>
                       </td>
-                      <td className="py-4 text-sm text-[#56657F] dark:text-[#CBD5E1]">{details.departmentName || "—"}</td>
+                      <td className="py-4 text-sm text-[#56657F] dark:text-[#CBD5E1]">{user.departmentName || "—"}</td>
                       <td className="py-4 text-sm text-[#56657F] dark:text-[#CBD5E1]">
-                        {details.designation || details.program || (details.cgpa ? `CGPA: ${details.cgpa}` : "—")}
+                        {user.designation || user.program || (user.cgpa ? `CGPA: ${user.cgpa}` : "—")}
                       </td>
                       <td className="py-4 font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
                         {new Date(user.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
@@ -662,10 +729,26 @@ export default function UserManagement() {
           )}
 
           <div className="mt-4 flex items-center justify-between text-sm text-[#56657F] dark:text-[#94A3B8]">
-            <p>Showing {sortedUsers.length} of {enrichedUsers.length} users</p>
+            <p>
+              Showing {paginatedUsers.length} of {sortedUsers.length} filtered users ({enrichedUsers.length} total) — Page {safePage} of {totalPages}
+            </p>
             <div className="flex gap-2">
-              <button className="px-3 py-1 border border-[#DFE8F8] dark:border-[#334155] rounded-lg hover:bg-[#F3F7FF] dark:hover:bg-[#0F172A] disabled:opacity-50 transition-colors" disabled>Previous</button>
-              <button className="px-3 py-1 border border-[#DFE8F8] dark:border-[#334155] rounded-lg hover:bg-[#F3F7FF] dark:hover:bg-[#0F172A] disabled:opacity-50 transition-colors" disabled>Next</button>
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={safePage <= 1}
+                className="px-3 py-1 border border-[#DFE8F8] dark:border-[#334155] rounded-lg hover:bg-[#F3F7FF] dark:hover:bg-[#0F172A] disabled:opacity-50 transition-colors"
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={safePage >= totalPages}
+                className="px-3 py-1 border border-[#DFE8F8] dark:border-[#334155] rounded-lg hover:bg-[#F3F7FF] dark:hover:bg-[#0F172A] disabled:opacity-50 transition-colors"
+              >
+                Next
+              </button>
             </div>
           </div>
         </CardContent>

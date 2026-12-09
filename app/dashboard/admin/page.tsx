@@ -26,6 +26,7 @@ export default function AdminDashboard() {
               yKeys={["students"]}
               type="area"
               height={300}
+              showTimeFilter
               formulaDescription="Shows how total active student enrollment grows month by month."
               formula="Monthly Total = Active Enrolled Students at Month End"
             />

@@ -38,6 +38,7 @@ const adminNavItems = [
       </svg>
     ),
   },
+  /*
   {
     label: "Settings",
     href: "/dashboard/admin/settings",
@@ -48,6 +49,7 @@ const adminNavItems = [
       </svg>
     ),
   },
+  */
 ];
 
 interface AdminLayoutProps {

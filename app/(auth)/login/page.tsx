@@ -8,6 +8,14 @@ import { ThemeToggle } from "@/components/shared/ui/ThemeToggle";
 import { FullPageLoader, ButtonLoader } from "@/components/shared/ui/PageLoader";
 import { getAuthorizedRedirect, parseAuthCookie, setClientAuthCookie } from "@/lib/auth";
 
+const AUTH_CHANGE_EVENT = "riphah:auth-change";
+
+function dispatchAuthChange() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(AUTH_CHANGE_EVENT));
+  }
+}
+
 function LoginForm() {
   const mockUsers = demoCredentials.map((cred) => ({
     email: cred.email,
@@ -41,6 +49,16 @@ function LoginForm() {
     }
   }, [router, rawCallbackUrl]);
 
+  // If no callbackUrl and not coming from a dashboard, redirect to home after login
+  const getRedirectUrl = (role: string, callbackUrl: string | null) => {
+    // If there's a valid callback URL to a dashboard, use it
+    if (callbackUrl && callbackUrl.startsWith("/dashboard")) {
+      return getAuthorizedRedirect(role, callbackUrl);
+    }
+    // Otherwise redirect to the main portal page
+    return "/";
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
@@ -54,9 +72,16 @@ function LoginForm() {
 
     if (user) {
       setClientAuthCookie(user.email, user.role, remember, user.name);
-      const redirectUrl = getAuthorizedRedirect(user.role, rawCallbackUrl);
-      router.push(redirectUrl);
-      router.refresh();
+      dispatchAuthChange();
+      const redirectUrl = getRedirectUrl(user.role, rawCallbackUrl);
+      console.log('[Login] Redirecting to:', redirectUrl, 'rawCallbackUrl:', rawCallbackUrl);
+      // Use window.location.href for full navigation to ensure middleware sees the new cookie
+      if (rawCallbackUrl && rawCallbackUrl.startsWith("/dashboard")) {
+        window.location.href = redirectUrl;
+      } else {
+        router.push(redirectUrl);
+        router.refresh();
+      }
     } else {
       setError(true);
     }
@@ -66,9 +91,16 @@ function LoginForm() {
     const user = mockUsers.find((u) => u.role === role);
     if (user) {
       setClientAuthCookie(user.email, user.role, remember, user.name);
-      const redirectUrl = getAuthorizedRedirect(user.role, rawCallbackUrl);
-      router.push(redirectUrl);
-      router.refresh();
+      dispatchAuthChange();
+      const redirectUrl = getRedirectUrl(user.role, rawCallbackUrl);
+      console.log('[DemoLogin] Redirecting to:', redirectUrl, 'rawCallbackUrl:', rawCallbackUrl);
+      // Use window.location.href for full navigation to ensure middleware sees the new cookie
+      if (rawCallbackUrl && rawCallbackUrl.startsWith("/dashboard")) {
+        window.location.href = redirectUrl;
+      } else {
+        router.push(redirectUrl);
+        router.refresh();
+      }
     }
   };
 
