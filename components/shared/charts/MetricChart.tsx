@@ -36,6 +36,8 @@ interface MetricChartProps {
   formula?: string;
   formulaDescription?: string;
   formulaTitle?: string;
+  onDataPointClick?: (payload: Record<string, unknown>) => void;
+  selectedValue?: string | null;
   children?: ReactNode;
 }
 
@@ -65,6 +67,8 @@ export function MetricChart({
   formula,
   formulaDescription,
   formulaTitle = "How it's calculated",
+  onDataPointClick,
+  selectedValue,
   children,
 }: MetricChartProps) {
   const gradientPrefix = useId().replace(/:/g, "");
@@ -206,10 +210,25 @@ export function MetricChart({
               stroke="none"
               label={({ name, percent }) => `${name} ${percent ? (percent * 100).toFixed(0) : 0}%`}
               labelLine={false}
+              onClick={(entry) => {
+                if (onDataPointClick && entry) {
+                  const raw = (entry as unknown as { payload?: Record<string, unknown> })?.payload ?? entry;
+                  onDataPointClick(raw as Record<string, unknown>);
+                }
+              }}
+              cursor={onDataPointClick ? "pointer" : "default"}
             >
-              {chartData.map((_, index) => (
-                <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
-              ))}
+              {chartData.map((entry, index) => {
+                const entryName = (entry as { name?: string }).name;
+                const isDimmed = Boolean(selectedValue && entryName !== selectedValue);
+                return (
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={colors[index % colors.length]}
+                    fillOpacity={isDimmed ? 0.35 : 1}
+                  />
+                );
+              })}
             </Pie>
             {children}
           </PieChart>
@@ -232,6 +251,35 @@ export function MetricChart({
         <ResponsiveContainer width="100%" height="100%">
         <ChartComponent
           data={chartData}
+          style={onDataPointClick ? { cursor: "pointer" } : undefined}
+          onClick={(state) => {
+            if (!onDataPointClick || !state) return;
+            const chartState = state as unknown as {
+              activePayload?: Array<{ payload?: Record<string, unknown> }>;
+              activeLabel?: string | number;
+              activeTooltipIndex?: number;
+            };
+            const payload = chartState.activePayload?.[0]?.payload;
+            if (payload) {
+              onDataPointClick(payload);
+              return;
+            }
+            if (
+              typeof chartState.activeTooltipIndex === "number" &&
+              chartData[chartState.activeTooltipIndex]
+            ) {
+              onDataPointClick(chartData[chartState.activeTooltipIndex] as Record<string, unknown>);
+              return;
+            }
+            if (chartState.activeLabel !== undefined) {
+              const matched = chartData.find(
+                (item) => String(item[xKey as keyof typeof item]) === String(chartState.activeLabel)
+              );
+              if (matched) {
+                onDataPointClick(matched as Record<string, unknown>);
+              }
+            }
+          }}
           margin={{
             top: 10,
             right: showLegend ? 10 : 24,
@@ -294,6 +342,7 @@ export function MetricChart({
           {showLegend && <Legend wrapperStyle={{ paddingTop: 16, fontSize: 12 }} />}
           {yKeys.map((key, index) => {
             const color = colors[index % colors.length];
+            const cursorStyle = onDataPointClick ? "pointer" : "default";
             if (type === "bar") {
               return (
                 <Bar
@@ -303,14 +352,20 @@ export function MetricChart({
                   fill={`url(#${gradientPrefix}-grad-${index})`}
                   radius={[8, 8, 0, 0]}
                   maxBarSize={48}
+                  cursor={cursorStyle}
                 >
                   {isSingleBar &&
-                    chartData.map((_, cellIndex) => (
-                      <Cell
-                        key={`bar-cell-${cellIndex}`}
-                        fill={colors[cellIndex % colors.length]}
-                      />
-                    ))}
+                    chartData.map((entry, cellIndex) => {
+                      const entryLabel = String(entry[xKey as keyof typeof entry] ?? "");
+                      const isDimmed = Boolean(selectedValue && entryLabel !== selectedValue);
+                      return (
+                        <Cell
+                          key={`bar-cell-${cellIndex}`}
+                          fill={colors[cellIndex % colors.length]}
+                          fillOpacity={isDimmed ? 0.35 : 1}
+                        />
+                      );
+                    })}
                 </Bar>
               );
             }
@@ -327,6 +382,7 @@ export function MetricChart({
                   dot={{ r: 3.5, strokeWidth: 2, fill: "#FFFFFF" }}
                   activeDot={{ r: 6, strokeWidth: 2, stroke: "#FFFFFF" }}
                   connectNulls={true}
+                  cursor={cursorStyle}
                 />
               );
             }
@@ -341,6 +397,7 @@ export function MetricChart({
                 dot={{ r: 4, strokeWidth: 2, fill: "#FFFFFF" }}
                 activeDot={{ r: 7, strokeWidth: 2, stroke: "#FFFFFF" }}
                 connectNulls={true}
+                cursor={cursorStyle}
               />
             );
           })}
