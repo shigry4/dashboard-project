@@ -7,6 +7,7 @@ import { KPICard } from "@/components/shared/ui/KPICard";
 import { MetricChart } from "@/components/shared/charts/MetricChart";
 import { ExecutiveBrief } from "@/components/admin/ExecutiveBrief";
 import { GlobalFiltersBar, GlobalFocusFilter } from "@/components/admin/GlobalFiltersBar";
+import { DataAsOf } from "@/components/shared/ui/DataAsOf";
 import {
   adminKPIs,
   campusDistribution,
@@ -127,7 +128,21 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-6">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#0C54CD] dark:text-[#38BDF8]">
+          1. How are we doing?
+        </span>
+        <Link
+          href="/dashboard/analytics"
+          className="text-xs font-semibold text-[#0C54CD] dark:text-[#38BDF8] hover:underline"
+        >
+          Deep-dive in Analytics →
+        </Link>
+      </div>
+
       <ExecutiveBrief />
+
+      <DataAsOf date="2024-12-15" className="mb-4" />
 
       <GlobalFiltersBar
         focus={focus}
@@ -147,12 +162,20 @@ export default function AdminDashboard() {
         ))}
       </div>
 
+      <div className="flex items-center justify-between gap-2 pt-1">
+        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#0C54CD] dark:text-[#38BDF8]">
+          2. Is it normal? &amp; 3. Why is it happening?
+        </span>
+      </div>
+
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <CardTitle>
-                {selectedDept ? `Enrollment Trends — ${selectedDept}` : "Enrollment Trends"}
+                {selectedDept
+                  ? `${selectedDept} enrollment grew steadily this year`
+                  : "Enrollment grew every month this year"}
               </CardTitle>
               <p className="text-xs text-[#56657F] dark:text-[#94A3B8] mt-0.5">
                 {selectedDept
@@ -225,7 +248,7 @@ export default function AdminDashboard() {
         <Card>
           <CardHeader className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <CardTitle>Faculty Distribution</CardTitle>
+              <CardTitle>Engineering and CS lead university faculty headcount</CardTitle>
               <p className="text-xs text-[#56657F] dark:text-[#94A3B8] mt-0.5">
                 {selectedDept
                   ? `Selected: ${selectedDept} (click again to reset)`
@@ -261,6 +284,18 @@ export default function AdminDashboard() {
             />
           </CardContent>
         </Card>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 pt-1">
+        <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#0C54CD] dark:text-[#38BDF8]">
+          4. Where is it heading &amp; what do we do?
+        </span>
+        <Link
+          href="/dashboard/admin/departments"
+          className="text-xs font-semibold text-[#0C54CD] dark:text-[#38BDF8] hover:underline"
+        >
+          Review all departments →
+        </Link>
       </div>
 
       <Card>

@@ -3,11 +3,14 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/shared/ui/Card";
 import { KPICard } from "@/components/shared/ui/KPICard";
 import { MetricChart } from "@/components/shared/charts/MetricChart";
+import { DataAsOf } from "@/components/shared/ui/DataAsOf";
 import { departmentKPIs, enrollmentByProgram, facultyWorkload } from "@/data/mock";
 
 export default function DepartmentPage() {
   return (
     <div className="space-y-6">
+      <DataAsOf date="2024-12-15" className="mb-4" />
+
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {departmentKPIs.map((kpi, index) => (
           <KPICard key={index} {...kpi} />

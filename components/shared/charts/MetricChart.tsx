@@ -176,6 +176,15 @@ export function MetricChart({
       }));
 
   if (type === "pie") {
+    // For pie charts, use a single base color with varying opacity for each slice
+    // and show value labels on the slices
+    const baseColor = colors[0] || "#0C54CD";
+    const pieChartData = chartData.map((item, index) => ({
+      ...item,
+      fill: baseColor,
+      fillOpacity: 0.5 + (index * 0.08), // Vary opacity for visual distinction
+    }));
+
     return (
       <div className="w-full">
         {chartToolbar}
@@ -198,7 +207,7 @@ export function MetricChart({
             )}
             {showLegend || true ? <Legend wrapperStyle={{ paddingTop: 12, fontSize: 12 }} /> : null}
             <Pie
-              data={chartData}
+              data={pieChartData}
               cx="50%"
               cy="48%"
               innerRadius={62}
@@ -208,8 +217,9 @@ export function MetricChart({
               dataKey="value"
               nameKey="name"
               stroke="none"
-              label={({ name, percent }) => `${name} ${percent ? (percent * 100).toFixed(0) : 0}%`}
-              labelLine={false}
+              // Show labels with name and value
+              label={({ name, value, percent }) => `${name}: ${typeof value === "number" ? value.toLocaleString() : value} ${percent ? `(${(percent * 100).toFixed(0)}%)` : ""}`}
+              labelLine={{ stroke: "#56657F" }}
               onClick={(entry) => {
                 if (onDataPointClick && entry) {
                   const raw = (entry as unknown as { payload?: Record<string, unknown> })?.payload ?? entry;
@@ -218,17 +228,9 @@ export function MetricChart({
               }}
               cursor={onDataPointClick ? "pointer" : "default"}
             >
-              {chartData.map((entry, index) => {
-                const entryName = (entry as { name?: string }).name;
-                const isDimmed = Boolean(selectedValue && entryName !== selectedValue);
-                return (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={colors[index % colors.length]}
-                    fillOpacity={isDimmed ? 0.35 : 1}
-                  />
-                );
-              })}
+              {pieChartData.map((_, index) => (
+                <Cell key={`cell-${index}`} fill={baseColor} />
+              ))}
             </Pie>
             {children}
           </PieChart>

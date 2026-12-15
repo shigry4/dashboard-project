@@ -237,22 +237,27 @@ export default function AdminDepartments() {
       )}
 
       {/* Interactive Department Charts */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
+        <Card className="h-full">
           <CardHeader className="pb-2">
-            <CardTitle>Capacity &amp; Utilization by Department</CardTitle>
-            <p className="text-xs text-[#56657F] dark:text-[#94A3B8] mt-0.5">
-              Medicine leads at 92% utilization; Arts at 58% • Click a bar to open department
-            </p>
+            <div className="flex items-center gap-2">
+              <div className="p-2 rounded-lg bg-[#0C54CD]/10">
+                <svg className="h-4.5 w-4.5 text-[#0C54CD]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </div>
+              <CardTitle className="text-base font-semibold">Capacity &amp; Utilization</CardTitle>
+            </div>
+            <p className="text-xs text-[#56657F] dark:text-[#94A3B8] mt-1">Medicine 92% • Arts 58% • Click bar to open</p>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex-1 flex items-end">
             <MetricChart
               data={utilizationChartData}
               xKey="code"
               yKeys={["utilization"]}
               type="bar"
-              height={270}
-              colors={["#0C54CD", "#02BF8F", "#38BDF8", "#0C54CD", "#02BF8F", "#D97706", "#0C54CD", "#02BF8F"]}
+              height={240}
+              colors={["#0C54CD"]}
               onDataPointClick={(payload) => {
                 const id = String(payload.id ?? "");
                 if (id) openDepartmentDetail(id);
@@ -263,15 +268,20 @@ export default function AdminDepartments() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="h-full">
           <CardHeader className="pb-2">
-            <CardTitle>Budget vs. Students by Department</CardTitle>
-            <p className="text-xs text-[#56657F] dark:text-[#94A3B8] mt-0.5">
-              Engineering has highest enrollment (2,100); Medicine highest budget (PKR 200M) • Click to open
-            </p>
+            <div className="flex items-center gap-2">
+              <div className="p-2 rounded-lg bg-[#02BF8F]/10">
+                <svg className="h-4.5 w-4.5 text-[#02BF8F]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <CardTitle className="text-base font-semibold">Budget vs. Students</CardTitle>
+            </div>
+            <p className="text-xs text-[#56657F] dark:text-[#94A3B8] mt-1">Eng: 2,100 students • Med: PKR 200M • Click to open</p>
           </CardHeader>
-          <CardContent>
-            <div className="w-full" style={{ height: 270 }}>
+          <CardContent className="flex-1 flex items-end">
+            <div className="w-full" style={{ height: 240 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart
                   data={budgetVsStudentsData}
@@ -288,13 +298,13 @@ export default function AdminDepartments() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#DFE8F8" strokeOpacity={0.65} vertical={false} />
                   <XAxis
                     dataKey="code"
-                    tick={{ fill: "#56657F", fontSize: 12, fontFamily: "var(--font-inter), Inter, sans-serif" }}
+                    tick={{ fill: "#56657F", fontSize: 11, fontFamily: "var(--font-inter), Inter, sans-serif" }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
                     yAxisId="left"
-                    tick={{ fill: "#56657F", fontSize: 11, fontFamily: "var(--font-inter), Inter, sans-serif" }}
+                    tick={{ fill: "#56657F", fontSize: 10, fontFamily: "var(--font-inter), Inter, sans-serif" }}
                     axisLine={false}
                     tickLine={false}
                     tickFormatter={(v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v))}
@@ -302,7 +312,7 @@ export default function AdminDepartments() {
                   <YAxis
                     yAxisId="right"
                     orientation="right"
-                    tick={{ fill: "#02BF8F", fontSize: 11, fontFamily: "var(--font-inter), Inter, sans-serif" }}
+                    tick={{ fill: "#02BF8F", fontSize: 10, fontFamily: "var(--font-inter), Inter, sans-serif" }}
                     axisLine={false}
                     tickLine={false}
                     tickFormatter={(v) => `${v}M`}
@@ -316,20 +326,20 @@ export default function AdminDepartments() {
                       boxShadow: "0 18px 50px rgba(7, 20, 51, 0.35)",
                       color: "#F8FAFC",
                     }}
-                    labelStyle={{ color: "#C6D2EC", fontSize: 12, fontFamily: "var(--font-jetbrains-mono), JetBrains Mono, monospace" }}
+                    labelStyle={{ color: "#C6D2EC", fontSize: 11, fontFamily: "var(--font-jetbrains-mono), JetBrains Mono, monospace" }}
                     formatter={(value, name) => [
                       name === "budget" ? `PKR ${value}M` : Number(value).toLocaleString(),
                       name === "budget" ? "Budget" : "Students",
                     ]}
                   />
-                  <Legend wrapperStyle={{ paddingTop: 8, fontSize: 12 }} />
+                  <Legend wrapperStyle={{ paddingTop: 8, fontSize: 11 }} />
                   <Bar
                     yAxisId="left"
                     dataKey="students"
                     name="Students"
                     fill="#0C54CD"
                     radius={[6, 6, 0, 0]}
-                    maxBarSize={32}
+                    maxBarSize={28}
                   />
                   <Line
                     yAxisId="right"
@@ -338,8 +348,8 @@ export default function AdminDepartments() {
                     name="Budget (PKR M)"
                     stroke="#02BF8F"
                     strokeWidth={2.5}
-                    dot={{ r: 4, strokeWidth: 2, fill: "#FFFFFF" }}
-                    activeDot={{ r: 6, strokeWidth: 2, stroke: "#FFFFFF" }}
+                    dot={{ r: 3.5, strokeWidth: 2, fill: "#FFFFFF" }}
+                    activeDot={{ r: 5.5, strokeWidth: 2, stroke: "#FFFFFF" }}
                   />
                 </ComposedChart>
               </ResponsiveContainer>
@@ -347,20 +357,25 @@ export default function AdminDepartments() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="h-full">
           <CardHeader className="pb-2">
-            <CardTitle>Department Status Breakdown</CardTitle>
-            <p className="text-xs text-[#56657F] dark:text-[#94A3B8] mt-0.5">
-              Click a status slice to filter the table &amp; charts below
-            </p>
+            <div className="flex items-center gap-2">
+              <div className="p-2 rounded-lg bg-[#D97706]/10">
+                <svg className="h-4.5 w-4.5 text-[#D97706]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <CardTitle className="text-base font-semibold">Status Breakdown</CardTitle>
+            </div>
+            <p className="text-xs text-[#56657F] dark:text-[#94A3B8] mt-1">Click slice to filter table &amp; charts</p>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex-1 flex items-end">
             <MetricChart
               data={statusChartData}
               xKey="status"
               yKeys={["count"]}
               type="pie"
-              height={270}
+              height={240}
               colors={["#0C54CD", "#02BF8F", "#D97706"]}
               selectedValue={statusFilter === "all" ? null : STATUS_KEY_TO_LABEL[statusFilter]}
               onDataPointClick={(payload) => {

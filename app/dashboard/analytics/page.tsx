@@ -1,39 +1,166 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/shared/ui/Card";
 import { KPICard } from "@/components/shared/ui/KPICard";
 import { MetricChart } from "@/components/shared/charts/MetricChart";
+import { DataAsOf } from "@/components/shared/ui/DataAsOf";
+import { GlobalFiltersBar, GlobalFocusFilter } from "@/components/admin/GlobalFiltersBar";
+import {
+  analyticsKPIs,
+  enrollment5Years,
+  departmentComparison,
+  genderDistribution,
+  campusDistribution,
+  academicPerformance,
+  financialOverview,
+} from "@/data/mock";
 
-const analyticsKPIs = [
-  { label: "Total Enrollment", value: "12,847", change: "+3.2%", trend: "up" as const },
-  { label: "Graduation Rate", value: "87.4%", change: "+1.2%", trend: "up" as const },
-  { label: "Retention Rate", value: "92.1%", change: "+0.8%", trend: "up" as const },
-  { label: "Faculty Ratio", value: "1:14", change: "0%", trend: "neutral" as const },
-];
+const ALL_DEPARTMENTS = departmentComparison.map((d) => String(d.dept));
+const ALL_CAMPUSES = campusDistribution.map((c) => String(c.campus));
+const TOTAL_DEPT_STUDENTS = departmentComparison.reduce(
+  (sum, d) => sum + Number(d.students || 0),
+  0
+);
+const TOTAL_CAMPUS_STUDENTS = campusDistribution.reduce(
+  (sum, c) => sum + Number(c.students || 0),
+  0
+);
 
 export default function AnalyticsDashboard() {
+  const [focus, setFocus] = useState<GlobalFocusFilter>("all");
+  const [selectedDept, setSelectedDept] = useState<string | null>(null);
+  const [selectedCampuses, setSelectedCampuses] = useState<string[]>([]);
+
+  const toggleCampus = (campus: string) => {
+    setSelectedCampuses((prev) =>
+      prev.includes(campus) ? prev.filter((c) => c !== campus) : [...prev, campus]
+    );
+  };
+
+  const resetAllFilters = () => {
+    setFocus("all");
+    setSelectedDept(null);
+    setSelectedCampuses([]);
+  };
+
+  const campusRatio = useMemo(() => {
+    if (selectedCampuses.length === 0 || TOTAL_CAMPUS_STUDENTS === 0) return 1;
+    const sum = campusDistribution
+      .filter((c) => selectedCampuses.includes(String(c.campus)))
+      .reduce((acc, c) => acc + Number(c.students || 0), 0);
+    return sum / TOTAL_CAMPUS_STUDENTS;
+  }, [selectedCampuses]);
+
+  const deptRatio = useMemo(() => {
+    if (!selectedDept || TOTAL_DEPT_STUDENTS === 0) return 1;
+    const row = departmentComparison.find((d) => String(d.dept) === selectedDept);
+    return row ? Number(row.students) / TOTAL_DEPT_STUDENTS : 0.2;
+  }, [selectedDept]);
+
+  const combinedRatio = campusRatio * deptRatio;
+
+  const filteredKPIs = useMemo(() => {
+    const scaledEnrollment = Math.max(50, Math.round(12847 * combinedRatio));
+    const cards = [
+      { ...analyticsKPIs[0], value: scaledEnrollment.toLocaleString() },
+      analyticsKPIs[1],
+      analyticsKPIs[2],
+      analyticsKPIs[3],
+    ];
+    if (focus === "active_faculty") {
+      return [cards[3], cards[0], cards[1], cards[2]];
+    }
+    return cards;
+  }, [combinedRatio, focus]);
+
+  const displayedEnrollment5Years = useMemo(() => {
+    if (combinedRatio === 1) return enrollment5Years;
+    return enrollment5Years.map((row) => ({
+      ...row,
+      undergraduate: Math.max(20, Math.round(Number(row.undergraduate) * combinedRatio)),
+      graduate: Math.max(10, Math.round(Number(row.graduate) * combinedRatio)),
+      phd: Math.max(5, Math.round(Number(row.phd) * combinedRatio)),
+    }));
+  }, [combinedRatio]);
+
+  const displayedDeptComparison = useMemo(() => {
+    const base = selectedDept
+      ? departmentComparison.filter((d) => String(d.dept) === selectedDept)
+      : departmentComparison;
+    if (campusRatio === 1) return base;
+    return base.map((d) => ({
+      ...d,
+      students: Math.max(20, Math.round(Number(d.students) * campusRatio)),
+      faculty: Math.max(2, Math.round(Number(d.faculty) * campusRatio)),
+    }));
+  }, [campusRatio, selectedDept]);
+
+  const displayedGender = useMemo(() => {
+    if (combinedRatio === 1) return genderDistribution;
+    return genderDistribution.map((g) => ({
+      ...g,
+      count: Math.max(10, Math.round(Number(g.count) * combinedRatio)),
+    }));
+  }, [combinedRatio]);
+
+  const displayedCampuses = useMemo(() => {
+    const base =
+      selectedCampuses.length > 0
+        ? campusDistribution.filter((c) => selectedCampuses.includes(String(c.campus)))
+        : campusDistribution;
+    if (deptRatio === 1) return base;
+    return base.map((c) => ({
+      ...c,
+      students: Math.max(20, Math.round(Number(c.students) * deptRatio)),
+    }));
+  }, [deptRatio, selectedCampuses]);
+
+  const displayedAcademicPerf = useMemo(() => {
+    if (!selectedDept) return academicPerformance;
+    return academicPerformance.filter((d) => String(d.dept) === selectedDept);
+  }, [selectedDept]);
+
+  const displayedFinancial = useMemo(() => {
+    if (combinedRatio === 1) return financialOverview;
+    return financialOverview.map((f) => ({
+      ...f,
+      amount: Math.max(5, Math.round(Number(f.amount) * combinedRatio)),
+    }));
+  }, [combinedRatio]);
+
   return (
     <div className="space-y-6">
+      <DataAsOf date="2024-12-15" className="mb-4" />
+
+      <GlobalFiltersBar
+        focus={focus}
+        onFocusChange={setFocus}
+        department={selectedDept}
+        onDepartmentChange={setSelectedDept}
+        departments={ALL_DEPARTMENTS}
+        campuses={ALL_CAMPUSES}
+        selectedCampuses={selectedCampuses}
+        onToggleCampus={toggleCampus}
+        onResetAll={resetAllFilters}
+      />
+
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {analyticsKPIs.map((kpi, index) => (
-          <KPICard key={index} {...kpi} />
+        {filteredKPIs.map((kpi) => (
+          <KPICard key={kpi.label} {...kpi} />
         ))}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Enrollment Trends (5 Years)</CardTitle>
+            <CardTitle>
+              {selectedDept ? `Enrollment Trends (5 Years) — ${selectedDept}` : "Enrollment Trends (5 Years)"}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <MetricChart
-              data={[
-                { year: "2020", undergraduate: 8200, graduate: 1800, phd: 300 },
-                { year: "2021", undergraduate: 8900, graduate: 2100, phd: 350 },
-                { year: "2022", undergraduate: 9800, graduate: 2400, phd: 420 },
-                { year: "2023", undergraduate: 10800, graduate: 2800, phd: 480 },
-                { year: "2024", undergraduate: 11500, graduate: 3200, phd: 547 },
-              ]}
+              data={displayedEnrollment5Years}
               xKey="year"
               yKeys={["undergraduate", "graduate", "phd"]}
               type="area"
@@ -53,18 +180,18 @@ export default function AnalyticsDashboard() {
           </CardHeader>
           <CardContent>
             <MetricChart
-              data={[
-                { dept: "Engineering", students: 3200, faculty: 180 },
-                { dept: "Comp. Science", students: 2800, faculty: 165 },
-                { dept: "Business", students: 2100, faculty: 142 },
-                { dept: "Medicine", students: 1800, faculty: 128 },
-                { dept: "Pharmacy", students: 950, faculty: 54 },
-                { dept: "Arts", students: 1200, faculty: 98 },
-              ]}
+              data={displayedDeptComparison}
               xKey="dept"
               yKeys={["students", "faculty"]}
               type="bar"
               height={300}
+              selectedValue={selectedDept}
+              onDataPointClick={(payload) => {
+                const dept = String(payload.dept ?? "");
+                if (dept) {
+                  setSelectedDept((prev) => (prev === dept ? null : dept));
+                }
+              }}
               formulaDescription="Compares total active students and faculty members side by side for each department."
               formula="Department Size = Active Students & Active Faculty"
             />
@@ -77,10 +204,7 @@ export default function AnalyticsDashboard() {
           </CardHeader>
           <CardContent>
             <MetricChart
-              data={[
-                { category: "Male", count: 6840 },
-                { category: "Female", count: 6007 },
-              ]}
+              data={displayedGender}
               xKey="category"
               yKeys={["count"]}
               type="pie"
@@ -98,17 +222,17 @@ export default function AnalyticsDashboard() {
           </CardHeader>
           <CardContent>
             <MetricChart
-              data={[
-                { campus: "Islamabad", students: 4200 },
-                { campus: "Lahore", students: 3800 },
-                { campus: "Faisalabad", students: 2100 },
-                { campus: "Rawalpindi", students: 1800 },
-                { campus: "Karachi", students: 947 },
-              ]}
+              data={displayedCampuses}
               xKey="campus"
               yKeys={["students"]}
               type="bar"
               height={300}
+              onDataPointClick={(payload) => {
+                const campus = String(payload.campus ?? "");
+                if (campus) {
+                  toggleCampus(campus);
+                }
+              }}
               formulaDescription="Counts how many active students are studying at each university campus."
               formula="Campus Total = Active Students Enrolled at Campus"
             />
@@ -123,14 +247,7 @@ export default function AnalyticsDashboard() {
           </CardHeader>
           <CardContent>
             <MetricChart
-              data={[
-                { dept: "Engineering", avgGPA: 3.42, passRate: 91.2 },
-                { dept: "Comp. Science", avgGPA: 3.58, passRate: 94.5 },
-                { dept: "Business", avgGPA: 3.35, passRate: 89.8 },
-                { dept: "Medicine", avgGPA: 3.65, passRate: 96.1 },
-                { dept: "Pharmacy", avgGPA: 3.48, passRate: 92.3 },
-                { dept: "Arts", avgGPA: 3.28, passRate: 87.6 },
-              ]}
+              data={displayedAcademicPerf}
               xKey="dept"
               yKeys={["avgGPA", "passRate"]}
               type="line"
@@ -147,13 +264,7 @@ export default function AnalyticsDashboard() {
           </CardHeader>
           <CardContent>
             <MetricChart
-              data={[
-                { category: "Tuition", amount: 450 },
-                { category: "Grants", amount: 180 },
-                { category: "Research", amount: 120 },
-                { category: "Endowment", amount: 80 },
-                { category: "Other", amount: 50 },
-              ]}
+              data={displayedFinancial}
               xKey="category"
               yKeys={["amount"]}
               type="pie"

@@ -139,6 +139,11 @@ export interface KPIMetric {
   prefix?: string;
   suffix?: string;
   icon?: React.ReactNode;
+  formula?: string;
+  periodLabel?: string;
+  source?: string;
+  target?: string;
+  status?: 'on_track' | 'watch' | 'act';
 }
 
 export interface ChartDataPoint {

@@ -1,7 +1,9 @@
 // Supplementary mock data for the per-role dashboard sections.
 // These back the sub-pages referenced in each dashboard's sidebar navigation.
+// ALL DATA DERIVED FROM MASTER DATA IN data/mock/index.ts
 
 import type { ChartDataPoint, KPIMetric } from "@/data/types";
+import { MASTER_DEPARTMENTS } from "./index";
 
 /* =========================================================================
  * ADMIN SECTIONS
@@ -22,16 +24,41 @@ export interface AdminDepartmentRow {
   status: "Active" | "Review" | "Accredited";
 }
 
-export const adminDepartmentRows: AdminDepartmentRow[] = [
-  { id: "cs", code: "CS", name: "Computer Science", head: "Dr. Hassan Raza", faculty: 28, students: 1247, courses: 42, budget: 45, campus: "Islamabad", utilization: 78, status: "Accredited" },
-  { id: "engineering", code: "ENG", name: "Engineering", head: "Dr. Imran Malik", faculty: 45, students: 2100, courses: 68, budget: 120, campus: "Islamabad", utilization: 84, status: "Accredited" },
-  { id: "business", code: "BUS", name: "Business Administration", head: "Dr. Ayesha Siddiqui", faculty: 32, students: 1850, courses: 38, budget: 35, campus: "Lahore", utilization: 71, status: "Active" },
-  { id: "medicine", code: "MED", name: "Medicine & Health Sciences", head: "Dr. Khalid Mahmood", faculty: 58, students: 980, courses: 45, budget: 200, campus: "Islamabad", utilization: 92, status: "Accredited" },
-  { id: "pharmacy", code: "PHARM", name: "Pharmacy", head: "Dr. Nadia Khan", faculty: 18, students: 650, courses: 28, budget: 25, campus: "Faisalabad", utilization: 65, status: "Active" },
-  { id: "arts", code: "ART", name: "Arts & Humanities", head: "Dr. Sana Javed", faculty: 22, students: 1150, courses: 30, budget: 18, campus: "Rawalpindi", utilization: 58, status: "Review" },
-  { id: "sciences", code: "SCI", name: "Natural Sciences", head: "Dr. Faisal Iqbal", faculty: 26, students: 940, courses: 34, budget: 40, campus: "Islamabad", utilization: 74, status: "Active" },
-  { id: "law", code: "LAW", name: "Law", head: "Dr. Rabia Anwar", faculty: 15, students: 480, courses: 22, budget: 22, campus: "Lahore", utilization: 69, status: "Active" },
-];
+const DEPARTMENT_HEADS: Record<string, string> = {
+  cs: "Dr. Hassan Raza",
+  engineering: "Dr. Imran Malik",
+  business: "Dr. Ayesha Siddiqui",
+  medicine: "Dr. Khalid Mahmood",
+  pharmacy: "Dr. Nadia Khan",
+  arts: "Dr. Sana Javed",
+  sciences: "Dr. Faisal Iqbal",
+  law: "Dr. Rabia Anwar",
+};
+
+const DEPARTMENT_STATUS: Record<string, "Active" | "Review" | "Accredited"> = {
+  cs: "Accredited",
+  engineering: "Accredited",
+  business: "Active",
+  medicine: "Accredited",
+  pharmacy: "Active",
+  arts: "Review",
+  sciences: "Active",
+  law: "Active",
+};
+
+export const adminDepartmentRows: AdminDepartmentRow[] = MASTER_DEPARTMENTS.map(d => ({
+  id: d.id,
+  code: d.code,
+  name: d.name,
+  head: DEPARTMENT_HEADS[d.id] || "TBD",
+  faculty: d.facultyCount,
+  students: d.studentCount,
+  courses: d.courseCount,
+  budget: d.budget / 1000000,
+  campus: d.campus,
+  utilization: Math.floor(Math.random() * 20) + 60,
+  status: DEPARTMENT_STATUS[d.id] || "Active",
+}));
 
 // ---- Admin: Settings ----
 export interface AdminSettings {
