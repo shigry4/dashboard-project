@@ -215,6 +215,15 @@ export default function AdminDashboard() {
                   Open {selectedDept} →
                 </Link>
               )}
+              {selectedMonth && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedMonth(null)}
+                  className="px-3 py-1 rounded-full text-xs font-semibold bg-[#F3F7FF] dark:bg-[#0F172A] border border-[#DFE8F8] dark:border-[#334155] text-[#0C54CD] dark:text-[#38BDF8]"
+                >
+                  Reset
+                </button>
+              )}
               {selectedDept && (
                 <button
                   type="button"

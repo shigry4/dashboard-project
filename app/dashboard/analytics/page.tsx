@@ -191,8 +191,22 @@ export default function AnalyticsDashboard() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card>
-          <CardHeader>
-            <CardTitle>Department Comparison</CardTitle>
+          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle>Department Comparison</CardTitle>
+              <p className="text-xs text-[#56657F] dark:text-[#94A3B8] mt-0.5">
+                {selectedDept ? `Filtered: ${selectedDept}` : "Click a bar to filter by department"}
+              </p>
+            </div>
+            {selectedDept && (
+              <button
+                type="button"
+                onClick={() => setSelectedDept(null)}
+                className="px-3 py-1 rounded-full text-xs font-semibold bg-[#F3F7FF] dark:bg-[#0F172A] border border-[#DFE8F8] dark:border-[#334155] text-[#0C54CD] dark:text-[#38BDF8]"
+              >
+                Reset
+              </button>
+            )}
           </CardHeader>
           <CardContent>
             <MetricChart
@@ -233,8 +247,24 @@ export default function AnalyticsDashboard() {
         </Card>
 
         <Card>
-          <CardHeader>
-            <CardTitle>Campus Distribution</CardTitle>
+          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle>Campus Distribution</CardTitle>
+              <p className="text-xs text-[#56657F] dark:text-[#94A3B8] mt-0.5">
+                {selectedCampuses.length > 0
+                  ? `Filtered: ${selectedCampuses.join(", ")}`
+                  : "Click a bar to filter by campus"}
+              </p>
+            </div>
+            {selectedCampuses.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSelectedCampuses([])}
+                className="px-3 py-1 rounded-full text-xs font-semibold bg-[#F3F7FF] dark:bg-[#0F172A] border border-[#DFE8F8] dark:border-[#334155] text-[#0C54CD] dark:text-[#38BDF8]"
+              >
+                Reset
+              </button>
+            )}
           </CardHeader>
           <CardContent>
             <MetricChart

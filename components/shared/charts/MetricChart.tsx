@@ -188,15 +188,15 @@ export function MetricChart({
   if (type === "pie") {
     const pieTotal = chartData.reduce((sum, item) => sum + Number(item.value || 0), 0);
     const pieLegend = (
-      <ul className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+      <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {(chartData as unknown as PieDataPoint[]).map((item, index) => {
           const value = Number(item.value || 0);
           const percent = pieTotal > 0 ? Math.round((value / pieTotal) * 100) : 0;
           return (
-            <li key={`${item.name}-${index}`} className="flex min-w-0 items-center gap-2 text-xs text-[#56657F] dark:text-[#CBD5E1]">
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: colors[index % colors.length] }} />
-              <span className="truncate">{item.name}</span>
-              <span className="ml-auto shrink-0 font-mono tabular-nums">{percent}%</span>
+            <li key={`${item.name}-${index}`} className="flex min-w-0 items-center gap-2.5 text-xs text-[#0A1B3D] dark:text-[#F8FAFC]">
+              <span className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: colors[index % colors.length] }} />
+              <span className="truncate font-medium">{item.name}</span>
+              <span className="ml-auto shrink-0 font-mono font-semibold tabular-nums text-[#56657F] dark:text-[#94A3B8]">{value.toLocaleString()} ({percent}%)</span>
             </li>
           );
         })}
@@ -348,7 +348,13 @@ export function MetricChart({
             textAnchor="middle"
             height={hasLongCategoryLabels ? 52 : 32}
             tickMargin={8}
-            tickFormatter={wrapTick}
+            tickFormatter={(value) => {
+              const label = String(value ?? "").trim();
+              const words = label.split(/\s+/);
+              const threeWords = words.length > 3 ? `${words.slice(0, 3).join(" ")}…` : label;
+              const maxLen = crowdedCategories ? 8 : 12;
+              return threeWords.length > maxLen ? `${threeWords.slice(0, maxLen - 1)}…` : threeWords;
+            }}
             tick={{
               fill: "#56657F",
               fontSize: crowdedCategories ? 10 : 12,

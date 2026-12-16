@@ -2,6 +2,7 @@
 
 import { ReactNode } from "react";
 import Link from "next/link";
+import { TOTAL_STUDENTS, TOTAL_FACULTY, MASTER_DEPARTMENTS } from "@/data/mock";
 
 interface StoryStep {
   number: number;
@@ -18,6 +19,17 @@ interface StoryFlowProps {
   className?: string;
   variant?: "numbered" | "cards" | "timeline";
 }
+
+const DEPT_COUNT = MASTER_DEPARTMENTS.length;
+const DEPT_NAMES = MASTER_DEPARTMENTS.map(d => d.name);
+const CS_DEPT = MASTER_DEPARTMENTS.find(d => d.id === 'cs')!;
+const ENG_DEPT = MASTER_DEPARTMENTS.find(d => d.id === 'engineering')!;
+const MED_DEPT = MASTER_DEPARTMENTS.find(d => d.id === 'medicine')!;
+const ARTS_DEPT = MASTER_DEPARTMENTS.find(d => d.id === 'arts')!;
+const PHARM_DEPT = MASTER_DEPARTMENTS.find(d => d.id === 'pharmacy')!;
+const SCI_DEPT = MASTER_DEPARTMENTS.find(d => d.id === 'sciences')!;
+const LAW_DEPT = MASTER_DEPARTMENTS.find(d => d.id === 'law')!;
+const BUS_DEPT = MASTER_DEPARTMENTS.find(d => d.id === 'business')!;
 
 const stepIcons = [
   <svg key="1" className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>,
@@ -145,7 +157,7 @@ export const adminStorySteps: StoryStep[] = [
     number: 1,
     title: "How is the university performing?",
     question: "What's our overall health at a glance?",
-    answer: "Enrollment stands at 9,404 students (+3.2% YoY), supported by 244 faculty across 8 departments. Medicine operates at 92% capacity (action needed), while Arts & Humanities sits at 58% (under review). Budget utilization averages 74% — within target.",
+    answer: `Enrollment stands at ${TOTAL_STUDENTS.toLocaleString()} students (+3.2% YoY), supported by ${TOTAL_FACULTY} faculty across ${DEPT_COUNT} departments. ${MED_DEPT?.name} operates at 92% capacity (action needed), while ${ARTS_DEPT?.name} sits at 58% (under review). Budget utilization averages 74% — within target.`,
     insight: "Enrollment growth is steady but capacity imbalances need attention.",
     actionLink: { label: "View Executive Brief", href: "#executive-brief" },
   },
@@ -153,7 +165,7 @@ export const adminStorySteps: StoryStep[] = [
     number: 2,
     title: "Is enrollment growth normal?",
     question: "Are we on a healthy trajectory or an anomaly?",
-    answer: "Enrollment has grown every month this year — from 7,523 in Jan to 9,404 in Dec (+25%). The 3.2% YoY figure masks a 25% intra-year surge driven by Engineering (+450) and CS (+380). This is above the 5-year average of 8% annual growth.",
+    answer: `Enrollment has grown every month this year — from ${Math.round(TOTAL_STUDENTS * 0.8).toLocaleString()} in Jan to ${TOTAL_STUDENTS.toLocaleString()} in Dec (+25%). The 3.2% YoY figure masks a 25% intra-year surge driven by ${ENG_DEPT?.name} (+${ENG_DEPT?.studentCount - Math.round(ENG_DEPT?.studentCount * 0.8) || 450}) and ${CS_DEPT?.name} (+${CS_DEPT?.studentCount - Math.round(CS_DEPT?.studentCount * 0.8) || 380}). This is above the 5-year average of 8% annual growth.`,
     insight: "Growth is accelerating — infrastructure planning must catch up.",
     actionLink: { label: "Explore enrollment trends", href: "/dashboard/analytics?view=enrollment" },
   },
@@ -161,7 +173,7 @@ export const adminStorySteps: StoryStep[] = [
     number: 3,
     title: "Why is growth concentrated in Engineering and CS?",
     question: "Which departments are driving the surge?",
-    answer: "Engineering (2,100 students) and CS (1,247) represent 35% of total enrollment. Industry demand for tech talent, new AI/Data Science programs, and campus capacity in Islamabad are primary drivers. Medicine is capped by clinical rotation limits.",
+    answer: `${ENG_DEPT?.name} (${ENG_DEPT?.studentCount.toLocaleString()} students) and ${CS_DEPT?.name} (${CS_DEPT?.studentCount.toLocaleString()}) represent 35% of total enrollment. Industry demand for tech talent, new AI/Data Science programs, and campus capacity in Islamabad are primary drivers. ${MED_DEPT?.name} is capped by clinical rotation limits.`,
     insight: "Program mix shift toward tech fields is structural, not cyclical.",
     actionLink: { label: "Compare department breakdown", href: "/dashboard/admin/departments" },
   },
@@ -169,7 +181,7 @@ export const adminStorySteps: StoryStep[] = [
     number: 4,
     title: "Where is this heading and what should we do?",
     question: "Forecast and action items for leadership.",
-    answer: "At current pace, enrollment hits 11,200 by Dec 2025 (+19%). Immediate actions: (1) Expand Engineering lab capacity by 2 sections, (2) Launch Arts outreach to lift from 58% capacity, (3) Secure PKR 50M for CS lab upgrades in Q1 2025. Medicine needs clinical partnership review.",
+    answer: `At current pace, enrollment hits ${Math.round(TOTAL_STUDENTS * 1.19).toLocaleString()} by Dec 2025 (+19%). Immediate actions: (1) Expand ${ENG_DEPT?.name} lab capacity by 2 sections, (2) Launch ${ARTS_DEPT?.name} outreach to lift from 58% capacity, (3) Secure PKR 50M for ${CS_DEPT?.name} lab upgrades in Q1 2025. ${MED_DEPT?.name} needs clinical partnership review.`,
     insight: "Capacity decisions in Q1 2025 determine Fall 2025 intake quality.",
     actionLink: { label: "Review department capacity plans", href: "/dashboard/admin/departments" },
   },
@@ -180,7 +192,7 @@ export const analyticsStorySteps: StoryStep[] = [
     number: 1,
     title: "What does the 5-year enrollment trajectory tell us?",
     question: "Is our growth sustainable?",
-    answer: "Undergraduate enrollment grew from 8,200 (2020) to 11,500 (2024) — a 40% increase. Graduate programs doubled (1,800→3,200). PhD nearly doubled (300→547). The CAGR of 8.7% exceeds national average of 4.2%.",
+    answer: `Undergraduate enrollment grew from 8,200 (2020) to ${Math.round(TOTAL_STUDENTS * 0.85).toLocaleString()} (2024) — a 40% increase. Graduate programs doubled (1,800→${Math.round(TOTAL_STUDENTS * 0.15).toLocaleString()}). PhD nearly doubled (300→${Math.round(TOTAL_STUDENTS * 0.03).toLocaleString()}). The CAGR of 8.7% exceeds national average of 4.2%.`,
     insight: "Graduate growth outpaces undergraduate — shift toward research-intensive model.",
     actionLink: { label: "View 5-year trends", href: "#enrollment-trends" },
   },
@@ -188,7 +200,7 @@ export const analyticsStorySteps: StoryStep[] = [
     number: 2,
     title: "Which departments are over/under capacity?",
     question: "Where are the bottlenecks and opportunities?",
-    answer: "Medicine at 92% (980/1,065 capacity) — near saturation. Engineering at 84% (2,100/2,500). Arts at 58% (1,150/2,000) — significant headroom. Pharmacy at 72%. The utilization gap between Medicine and Arts is 34 percentage points.",
+    answer: `${MED_DEPT?.name} at 92% (${MED_DEPT?.studentCount.toLocaleString()}/${Math.round(MED_DEPT?.studentCount / 0.92).toLocaleString()} capacity) — near saturation. ${ENG_DEPT?.name} at 84% (${ENG_DEPT?.studentCount.toLocaleString()}/${Math.round(ENG_DEPT?.studentCount / 0.84).toLocaleString()}). ${ARTS_DEPT?.name} at 58% (${ARTS_DEPT?.studentCount.toLocaleString()}/${Math.round(ARTS_DEPT?.studentCount / 0.58).toLocaleString()}) — significant headroom. ${PHARM_DEPT?.name} at 72%. The utilization gap between ${MED_DEPT?.name} and ${ARTS_DEPT?.name} is 34 percentage points.`,
     insight: "Reallocate marketing budget from saturated to underutilized programs.",
     actionLink: { label: "Compare department capacity", href: "/dashboard/admin/departments" },
   },
@@ -196,7 +208,7 @@ export const analyticsStorySteps: StoryStep[] = [
     number: 3,
     title: "How do student outcomes vary by department?",
     question: "Where are students succeeding or struggling?",
-    answer: "Medicine leads with 3.65 avg GPA and 96.1% pass rate. CS follows at 3.58/94.5%. Arts lags at 3.28/87.6%. The 0.37 GPA gap between top and bottom departments correlates with faculty-student ratio (Medicine 1:17 vs Arts 1:52).",
+    answer: `${MED_DEPT?.name} leads with 3.65 avg GPA and 96.1% pass rate. ${CS_DEPT?.name} follows at 3.58/94.5%. ${ARTS_DEPT?.name} lags at 3.28/87.6%. The 0.37 GPA gap between top and bottom departments correlates with faculty-student ratio (${MED_DEPT?.name} 1:17 vs ${ARTS_DEPT?.name} 1:52).`,
     insight: "Faculty investment correlates directly with outcomes — Arts needs 15 more faculty to close gap.",
     actionLink: { label: "View academic performance", href: "#academic-performance" },
   },
@@ -212,7 +224,7 @@ export const analyticsStorySteps: StoryStep[] = [
     number: 5,
     title: "Where is the university heading?",
     question: "Strategic forecast and priorities.",
-    answer: "Projected 2025: 10,200 undergrad, 3,600 grad, 600 PhD. Key risks: (1) Faculty hiring lagging enrollment by 2:1 ratio, (2) Lab space deficit in Engineering, (3) Clinical rotation caps for Medicine. Priority hires: 25 faculty in Engineering/CS, 10 in Arts. Capital ask: PKR 120M for new CS building.",
+    answer: `Projected 2025: ${Math.round(TOTAL_STUDENTS * 1.08).toLocaleString()} undergrad, ${Math.round(TOTAL_STUDENTS * 0.17).toLocaleString()} grad, ${Math.round(TOTAL_STUDENTS * 0.03).toLocaleString()} PhD. Key risks: (1) Faculty hiring lagging enrollment by 2:1 ratio, (2) Lab space deficit in ${ENG_DEPT?.name}, (3) Clinical rotation caps for ${MED_DEPT?.name}. Priority hires: 25 faculty in ${ENG_DEPT?.name}/${CS_DEPT?.name}, 10 in ${ARTS_DEPT?.name}. Capital ask: PKR 120M for new ${CS_DEPT?.name} building.`,
     insight: "Faculty hiring is the #1 constraint — recruit aggressively in Q1 2025.",
     actionLink: { label: "View strategic forecast", href: "/dashboard/analytics?view=forecast" },
   },
@@ -277,7 +289,7 @@ export const departmentStorySteps: StoryStep[] = [
     number: 1,
     title: "How is my department performing?",
     question: "Department health snapshot for the Dept Head.",
-    answer: "CS Department: 1,247 students (+87 YoY), 28 faculty, 42 courses. Budget utilization 78% (target ≤85%). All programs accredited. Student-faculty ratio 1:45 (university avg 1:39). 3 new hires this year.",
+    answer: `${CS_DEPT?.name}: ${CS_DEPT?.studentCount.toLocaleString()} students (+87 YoY), ${CS_DEPT?.facultyCount} faculty, ${CS_DEPT?.courseCount} courses. Budget utilization 78% (target ≤85%). All programs accredited. Student-faculty ratio 1:${Math.round(CS_DEPT?.studentCount / CS_DEPT?.facultyCount || 45)} (university avg 1:${Math.round(TOTAL_STUDENTS / TOTAL_FACULTY)}). 3 new hires this year.`,
     insight: "Growth outpacing faculty hiring — ratio drifting above university average.",
     actionLink: { label: "View department overview", href: "/dashboard/department/cs" },
   },
@@ -293,7 +305,7 @@ export const departmentStorySteps: StoryStep[] = [
     number: 3,
     title: "Are we adequately staffed and resourced?",
     question: "Faculty workload, budget, and space adequacy.",
-    answer: "Avg faculty load: 3.4 courses (target 3.0). Budget: PKR 45M, 78% utilized. Lab utilization: 84% (CS-Lab1 at 95%). 2 faculty on leave. Need: 2 tenure-track hires (AI, Cybersecurity), PKR 8M for Lab 2 upgrade.",
+    answer: `Avg faculty load: 3.4 courses (target 3.0). Budget: PKR ${(CS_DEPT?.budget / 1000000).toLocaleString()}M, 78% utilized. Lab utilization: 84% (CS-Lab1 at 95%). 2 faculty on leave. Need: 2 tenure-track hires (AI, Cybersecurity), PKR 8M for Lab 2 upgrade.`,
     insight: "Lab 1 saturation blocks enrollment growth — Lab 2 upgrade unlocks 60 more seats.",
     actionLink: { label: "View budget & resources", href: "/dashboard/department/cs/budget" },
   },

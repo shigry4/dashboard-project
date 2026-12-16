@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/shared/ui/Card";
 import { KPICard } from "@/components/shared/ui/KPICard";
 import { MetricChart } from "@/components/shared/charts/MetricChart";
@@ -8,6 +9,9 @@ import { StoryFlow, departmentStorySteps } from "@/components/shared/ui/StoryFlo
 import { departmentKPIs, enrollmentByProgram, facultyWorkload } from "@/data/mock";
 
 export default function DepartmentPage() {
+  const [selectedProgram, setSelectedProgram] = useState<string | null>(null);
+  const [selectedFaculty, setSelectedFaculty] = useState<string | null>(null);
+
   return (
     <div className="space-y-6">
       <DataAsOf date="2024-12-15" className="mb-4" />
@@ -22,8 +26,17 @@ export default function DepartmentPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle>Enrollment by Program</CardTitle>
+            {selectedProgram && (
+              <button
+                type="button"
+                onClick={() => setSelectedProgram(null)}
+                className="px-3 py-1 rounded-full text-xs font-semibold bg-[#F3F7FF] dark:bg-[#0F172A] border border-[#DFE8F8] dark:border-[#334155] text-[#0C54CD] dark:text-[#38BDF8]"
+              >
+                Reset
+              </button>
+            )}
           </CardHeader>
           <CardContent>
             <MetricChart
@@ -39,8 +52,17 @@ export default function DepartmentPage() {
         </Card>
 
         <Card>
-          <CardHeader>
+          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
             <CardTitle>Faculty Workload</CardTitle>
+            {selectedFaculty && (
+              <button
+                type="button"
+                onClick={() => setSelectedFaculty(null)}
+                className="px-3 py-1 rounded-full text-xs font-semibold bg-[#F3F7FF] dark:bg-[#0F172A] border border-[#DFE8F8] dark:border-[#334155] text-[#0C54CD] dark:text-[#38BDF8]"
+              >
+                Reset
+              </button>
+            )}
           </CardHeader>
           <CardContent>
             <MetricChart

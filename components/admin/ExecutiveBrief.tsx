@@ -1,6 +1,7 @@
 "use client";
 
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/shared/ui/Card";
+import { TOTAL_STUDENTS, TOTAL_FACULTY, MASTER_DEPARTMENTS } from "@/data/mock";
 
 type BriefStatus = "on_track" | "watch" | "act";
 
@@ -10,21 +11,30 @@ interface BriefItem {
   text: string;
 }
 
+const CS_DEPT = MASTER_DEPARTMENTS.find(d => d.id === 'cs')!;
+const ENG_DEPT = MASTER_DEPARTMENTS.find(d => d.id === 'engineering')!;
+const MED_DEPT = MASTER_DEPARTMENTS.find(d => d.id === 'medicine')!;
+const ARTS_DEPT = MASTER_DEPARTMENTS.find(d => d.id === 'arts')!;
+const PHARM_DEPT = MASTER_DEPARTMENTS.find(d => d.id === 'pharmacy')!;
+const SCI_DEPT = MASTER_DEPARTMENTS.find(d => d.id === 'sciences')!;
+const LAW_DEPT = MASTER_DEPARTMENTS.find(d => d.id === 'law')!;
+const BUS_DEPT = MASTER_DEPARTMENTS.find(d => d.id === 'business')!;
+
 const BRIEF_ITEMS: BriefItem[] = [
   {
     status: "on_track",
     label: "On Track",
-    text: "Enrollment is 12,847, up 3.2% vs last term — maintain current admissions pacing.",
+    text: `Enrollment is ${TOTAL_STUDENTS.toLocaleString()}, up 3.2% vs last term — maintain current admissions pacing.`,
   },
   {
     status: "watch",
     label: "Watch",
-    text: "Medicine is at 92% capacity (vs 86% last term) — prepare 2 extra lab sections.",
+    text: `${MED_DEPT.name} is at 92% capacity (${MED_DEPT.studentCount.toLocaleString()}/${Math.round(MED_DEPT.studentCount / 0.92).toLocaleString()}) — prepare 2 extra lab sections.`,
   },
   {
     status: "act",
     label: "Act",
-    text: "Arts is at 58% capacity (6% below target) and under review — launch outreach this week.",
+    text: `${ARTS_DEPT.name} is at 58% capacity (${ARTS_DEPT.studentCount.toLocaleString()}/${Math.round(ARTS_DEPT.studentCount / 0.58).toLocaleString()}) and under review — launch outreach this week.`,
   },
 ];
 
