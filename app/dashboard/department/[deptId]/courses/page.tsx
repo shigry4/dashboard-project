@@ -9,9 +9,39 @@ export default function DepartmentCoursesPage() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-3">
-        <KPICard label="Active Courses" value="42" change="+3" trend="up" periodLabel="vs Spring 2024" target="Target: 40" status="on_track" />
-        <KPICard label="Avg Class Size" value="38" change="+2" trend="up" periodLabel="students/section" target="Target: ≤ 45" status="on_track" />
-        <KPICard label="Lab Sections" value="16" change="+1" trend="up" periodLabel="vs Spring 2024" target="Target: 15" status="on_track" />
+        <KPICard
+          label="Active Courses"
+          value="42"
+          change="+3"
+          trend="up"
+          formula="Courses offered by this department in the current semester."
+          periodLabel="vs Spring 2024"
+          source="Department Catalog"
+          target="Target: 40"
+          status="on_track"
+        />
+        <KPICard
+          label="Avg Class Size"
+          value="38"
+          change="+2"
+          trend="up"
+          formula="Total course registrations divided by active course sections."
+          periodLabel="students/section"
+          source="Registrar Enrollment DB"
+          target="Target: ≤ 45"
+          status="on_track"
+        />
+        <KPICard
+          label="Lab Sections"
+          value="16"
+          change="+1"
+          trend="up"
+          formula="Scheduled hands-on laboratory sections this term."
+          periodLabel="vs Spring 2024"
+          source="Department Timetable"
+          target="Target: 15"
+          status="on_track"
+        />
       </div>
 
       <Card>

@@ -221,10 +221,50 @@ export const facultySchedule: FacultyScheduleDay[] = [
 
 // ---- Faculty: Analytics ----
 export const facultyAnalyticsKPIs: KPIMetric[] = [
-  { label: "Avg Student Grade", value: "B+", change: "+0.3" as const, trend: "up" as const },
-  { label: "Pass Rate", value: "94.2%", change: "+1.5%" as const, trend: "up" as const },
-  { label: "Attendance Rate", value: "87.5%", change: "+2.1%" as const, trend: "up" as const },
-  { label: "Assignments Graded", value: "214", change: "+32" as const, trend: "up" as const },
+  {
+    label: "Avg Student Grade",
+    value: "B+",
+    change: "+0.3" as const,
+    trend: "up" as const,
+    formula: "Mean letter grade across all graded assessments in your active courses.",
+    periodLabel: "vs Spring 2024",
+    source: "LMS Gradebook",
+    target: "Target: ≥ B",
+    status: "on_track",
+  },
+  {
+    label: "Pass Rate",
+    value: "94.2%",
+    change: "+1.5%" as const,
+    trend: "up" as const,
+    formula: "Students scoring ≥ 50% divided by total graded students.",
+    periodLabel: "vs Spring 2024",
+    source: "Controller of Examinations",
+    target: "Target: ≥ 90%",
+    status: "on_track",
+  },
+  {
+    label: "Attendance Rate",
+    value: "87.5%",
+    change: "+2.1%" as const,
+    trend: "up" as const,
+    formula: "Total attended class sessions divided by scheduled sessions.",
+    periodLabel: "vs last month",
+    source: "Campus Attendance Portal",
+    target: "Target: ≥ 85%",
+    status: "on_track",
+  },
+  {
+    label: "Assignments Graded",
+    value: "214",
+    change: "+32" as const,
+    trend: "up" as const,
+    formula: "Total submissions graded this semester across your sections.",
+    periodLabel: "vs last month",
+    source: "LMS Gradebook",
+    target: "Target: 100% on time",
+    status: "on_track",
+  },
 ];
 
 export const facultyGradeTrend: ChartDataPoint[] = [
@@ -304,10 +344,50 @@ export const studentRequirements: ProgressRequirement[] = [
 ];
 
 export const studentProgressKPIs: KPIMetric[] = [
-  { label: "Credits Completed", value: "96", change: "+15" as const, trend: "up" as const },
-  { label: "Credits Required", value: "130", change: "0" as const, trend: "neutral" as const },
-  { label: "Progress", value: "74%", change: "+4%" as const, trend: "up" as const },
-  { label: "Semester", value: "5", change: "0" as const, trend: "neutral" as const },
+  {
+    label: "Credits Completed",
+    value: "96",
+    change: "+15" as const,
+    trend: "up" as const,
+    formula: "Sum of credit hours for all passed courses on your transcript.",
+    periodLabel: "vs Spring 2024",
+    source: "Academic Transcript",
+    target: "Target: 90+",
+    status: "on_track",
+  },
+  {
+    label: "Credits Required",
+    value: "130",
+    change: "0" as const,
+    trend: "neutral" as const,
+    formula: "Total credit hours required to graduate from BS Computer Science.",
+    periodLabel: "Degree catalog",
+    source: "Academic Council Registry",
+    target: "Remaining: 34",
+    status: "on_track",
+  },
+  {
+    label: "Progress",
+    value: "74%",
+    change: "+4%" as const,
+    trend: "up" as const,
+    formula: "Credits Completed (96) divided by Credits Required (130) × 100%.",
+    periodLabel: "vs Spring 2024",
+    source: "Degree Audit System",
+    target: "On pace for 2026",
+    status: "on_track",
+  },
+  {
+    label: "Semester",
+    value: "5",
+    change: "0" as const,
+    trend: "neutral" as const,
+    formula: "Current active semester out of 8 standard BS semesters.",
+    periodLabel: "Fall 2024",
+    source: "Registrar Enrollment DB",
+    target: "Of 8 semesters",
+    status: "on_track",
+  },
 ];
 
 // ---- Student: Resources ----

@@ -3,15 +3,45 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/shared/ui/Card";
 import { KPICard } from "@/components/shared/ui/KPICard";
 import { MetricChart } from "@/components/shared/charts/MetricChart";
-import { enrollment5Years, campusDistribution, genderDistribution } from "@/data/mock";
+import { enrollment5Years, campusDistribution, genderDistribution, TOTAL_STUDENTS } from "@/data/mock";
 
 export default function AnalyticsEnrollmentPage() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-3">
-        <KPICard label="Total Enrollment" value="12,847" change="+3.2%" trend="up" periodLabel="vs Fall 2024" target="Target: 12,500" status="on_track" />
-        <KPICard label="New Admissions" value="3,140" change="+6.4%" trend="up" periodLabel="vs Fall 2023" target="Target: 3,000" status="on_track" />
-        <KPICard label="Retention Rate" value="92.1%" change="+0.8%" trend="up" periodLabel="vs 2023 cohort" target="Target: ≥ 90%" status="on_track" />
+        <KPICard
+          label="Total Enrollment"
+          value={TOTAL_STUDENTS.toLocaleString()}
+          change="+3.2%"
+          trend="up"
+          formula="Active enrolled students across all campuses and degree levels."
+          periodLabel="vs Fall 2024"
+          source="Registrar Enrollment DB"
+          target="Target: 12,500"
+          status="on_track"
+        />
+        <KPICard
+          label="New Admissions"
+          value="3,140"
+          change="+6.4%"
+          trend="up"
+          formula="First-time students admitted and registered for Fall 2024."
+          periodLabel="vs Fall 2023"
+          source="Admissions Office"
+          target="Target: 3,000"
+          status="on_track"
+        />
+        <KPICard
+          label="Retention Rate"
+          value="92.1%"
+          change="+0.8%"
+          trend="up"
+          formula="Students returning from Year 1 to Year 2 divided by prior cohort."
+          periodLabel="vs 2023 cohort"
+          source="Institutional Research"
+          target="Target: ≥ 90%"
+          status="on_track"
+        />
       </div>
 
       <Card>

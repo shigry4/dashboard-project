@@ -9,9 +9,39 @@ export default function AnalyticsFinancialPage() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-3">
-        <KPICard label="Total Revenue" value="PKR 880M" change="+9.4%" trend="up" periodLabel="vs FY 2023–24" target="Target: 850M" status="on_track" />
-        <KPICard label="Research Grants" value="PKR 180M" change="+14.2%" trend="up" periodLabel="vs FY 2023–24" target="Target: 160M" status="on_track" />
-        <KPICard label="Budget Utilization" value="78%" change="+5%" trend="up" periodLabel="vs Q3 FY24" target="Target: ≤ 85%" status="on_track" />
+        <KPICard
+          label="Total Revenue"
+          value="PKR 880M"
+          change="+9.4%"
+          trend="up"
+          formula="Sum of tuition, grants, research, endowment, and other revenue."
+          periodLabel="vs FY 2023–24"
+          source="Finance & Grants ERP"
+          target="Target: 850M"
+          status="on_track"
+        />
+        <KPICard
+          label="Research Grants"
+          value="PKR 180M"
+          change="+14.2%"
+          trend="up"
+          formula="External and government research grants awarded this fiscal year."
+          periodLabel="vs FY 2023–24"
+          source="ORIC & Finance ERP"
+          target="Target: 160M"
+          status="on_track"
+        />
+        <KPICard
+          label="Budget Utilization"
+          value="78%"
+          change="+5%"
+          trend="up"
+          formula="Spent + committed funds divided by annual approved budget."
+          periodLabel="vs Q3 FY24"
+          source="Finance & Grants ERP"
+          target="Target: ≤ 85%"
+          status="on_track"
+        />
       </div>
 
       <Card>

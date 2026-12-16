@@ -6,6 +6,7 @@ import { KPICard } from "@/components/shared/ui/KPICard";
 import { MetricChart } from "@/components/shared/charts/MetricChart";
 import { DataAsOf } from "@/components/shared/ui/DataAsOf";
 import { GlobalFiltersBar, GlobalFocusFilter } from "@/components/admin/GlobalFiltersBar";
+import { StoryFlow, analyticsStorySteps } from "@/components/shared/ui/StoryFlow";
 import {
   analyticsKPIs,
   enrollment5Years,
@@ -14,6 +15,9 @@ import {
   campusDistribution,
   academicPerformance,
   financialOverview,
+  retentionByCampus,
+  graduationByDepartment,
+  TOTAL_STUDENTS,
 } from "@/data/mock";
 
 const ALL_DEPARTMENTS = departmentComparison.map((d) => String(d.dept));
@@ -61,7 +65,7 @@ export default function AnalyticsDashboard() {
   const combinedRatio = campusRatio * deptRatio;
 
   const filteredKPIs = useMemo(() => {
-    const scaledEnrollment = Math.max(50, Math.round(12847 * combinedRatio));
+    const scaledEnrollment = Math.max(50, Math.round(TOTAL_STUDENTS * combinedRatio));
     const cards = [
       { ...analyticsKPIs[0], value: scaledEnrollment.toLocaleString() },
       analyticsKPIs[1],
@@ -129,9 +133,21 @@ export default function AnalyticsDashboard() {
     }));
   }, [combinedRatio]);
 
+  const displayedRetentionByCampus = useMemo(() => {
+    if (selectedCampuses.length === 0) return retentionByCampus;
+    return retentionByCampus.filter((c) => selectedCampuses.includes(String(c.campus)));
+  }, [selectedCampuses]);
+
+  const displayedGraduationByDept = useMemo(() => {
+    if (!selectedDept) return graduationByDepartment;
+    return graduationByDepartment.filter((d) => String(d.dept) === selectedDept);
+  }, [selectedDept]);
+
   return (
     <div className="space-y-6">
       <DataAsOf date="2024-12-15" className="mb-4" />
+
+      <StoryFlow steps={analyticsStorySteps} variant="cards" className="mb-6" />
 
       <GlobalFiltersBar
         focus={focus}
@@ -273,6 +289,44 @@ export default function AnalyticsDashboard() {
               colors={["#0C54CD", "#02BF8F", "#37DE68", "#7C3AED", "#D97706"]}
               formulaDescription="Shows annual university funding (in PKR Millions) across each revenue source."
               formula="Total Funding = Sum of PKR Millions per Category"
+            />
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Islamabad leads campus retention at 94.2%</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <MetricChart
+              data={displayedRetentionByCampus}
+              xKey="campus"
+              yKeys={["retention"]}
+              type="bar"
+              height={300}
+              colors={["#02BF8F"]}
+              formulaDescription="Percentage of first-year students returning for their second year at each campus."
+              formula="Retention Rate = (Returning Students ÷ Prior Year Cohort) × 100%"
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Medicine and CS lead on-time graduation rates</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <MetricChart
+              data={displayedGraduationByDept}
+              xKey="dept"
+              yKeys={["rate"]}
+              type="bar"
+              height={300}
+              colors={["#0C54CD"]}
+              formulaDescription="Percentage of students graduating on schedule in each department."
+              formula="Graduation Rate = (On-Time Graduates ÷ Cohort Size) × 100%"
             />
           </CardContent>
         </Card>

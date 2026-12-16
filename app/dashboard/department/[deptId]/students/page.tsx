@@ -9,9 +9,39 @@ export default function DepartmentStudentsPage() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-3">
-        <KPICard label="Enrolled Students" value="1,247" change="+87" trend="up" periodLabel="vs Fall 2024" target="Target: 1,200" status="on_track" />
-        <KPICard label="Avg CGPA" value="3.48" change="+0.06" trend="up" periodLabel="vs Spring 2024" target="Target: ≥ 3.30" status="on_track" />
-        <KPICard label="Retention Rate" value="93.4%" change="+1.1%" trend="up" periodLabel="vs 2023 cohort" target="Target: ≥ 90%" status="on_track" />
+        <KPICard
+          label="Enrolled Students"
+          value="1,247"
+          change="+87"
+          trend="up"
+          formula="Active students enrolled across BS, MS, and PhD programs."
+          periodLabel="vs Fall 2024"
+          source="Registrar Enrollment DB"
+          target="Target: 1,200"
+          status="on_track"
+        />
+        <KPICard
+          label="Avg CGPA"
+          value="3.48"
+          change="+0.06"
+          trend="up"
+          formula="Mean cumulative GPA of all active students in the department."
+          periodLabel="vs Spring 2024"
+          source="Controller of Examinations"
+          target="Target: ≥ 3.30"
+          status="on_track"
+        />
+        <KPICard
+          label="Retention Rate"
+          value="93.4%"
+          change="+1.1%"
+          trend="up"
+          formula="Department students continuing from Year 1 to Year 2 × 100%."
+          periodLabel="vs 2023 cohort"
+          source="Institutional Research"
+          target="Target: ≥ 90%"
+          status="on_track"
+        />
       </div>
 
       <Card>

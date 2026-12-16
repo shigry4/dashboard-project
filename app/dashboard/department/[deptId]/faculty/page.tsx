@@ -16,9 +16,39 @@ export default function DepartmentFacultyPage() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-3">
-        <KPICard label="Total Faculty" value="28" change="+2" trend="up" periodLabel="vs Fall 2024" target="Target: 26" status="on_track" />
-        <KPICard label="Avg Course Load" value="3.3" change="0" trend="neutral" periodLabel="courses/faculty" target="Target: 3–4" status="on_track" />
-        <KPICard label="PhD Qualified" value="82%" change="+4%" trend="up" periodLabel="vs last year" target="Target: ≥ 75%" status="on_track" />
+        <KPICard
+          label="Total Faculty"
+          value="28"
+          change="+2"
+          trend="up"
+          formula="Active full-time and visiting faculty in this department."
+          periodLabel="vs Fall 2024"
+          source="HR Faculty Roster"
+          target="Target: 26"
+          status="on_track"
+        />
+        <KPICard
+          label="Avg Course Load"
+          value="3.3"
+          change="0"
+          trend="neutral"
+          formula="Total assigned course sections divided by active faculty count."
+          periodLabel="courses/faculty"
+          source="Department Timetable"
+          target="Target: 3–4"
+          status="on_track"
+        />
+        <KPICard
+          label="PhD Qualified"
+          value="82%"
+          change="+4%"
+          trend="up"
+          formula="Faculty holding a PhD divided by total department faculty × 100%."
+          periodLabel="vs last year"
+          source="HR Faculty Roster"
+          target="Target: ≥ 75%"
+          status="on_track"
+        />
       </div>
 
       <Card>

@@ -176,21 +176,29 @@ export function MetricChart({
       }));
 
   if (type === "pie") {
-    // For pie charts, use a single base color with varying opacity for each slice
-    // and show value labels on the slices
-    const baseColor = colors[0] || "#0C54CD";
-    const pieChartData = chartData.map((item, index) => ({
-      ...item,
-      fill: baseColor,
-      fillOpacity: 0.5 + (index * 0.08), // Vary opacity for visual distinction
-    }));
+    const pieTotal = chartData.reduce((sum, item) => sum + Number(item.value || 0), 0);
+    const pieLegend = (
+      <ul className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        {chartData.map((item, index) => {
+          const value = Number(item.value || 0);
+          const percent = pieTotal > 0 ? Math.round((value / pieTotal) * 100) : 0;
+          return (
+            <li key={`${item.name}-${index}`} className="flex min-w-0 items-center gap-2 text-xs text-[#56657F] dark:text-[#CBD5E1]">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: colors[index % colors.length] }} />
+              <span className="truncate">{item.name}</span>
+              <span className="ml-auto shrink-0 font-mono tabular-nums">{percent}%</span>
+            </li>
+          );
+        })}
+      </ul>
+    );
 
     return (
-      <div className="w-full">
+      <div className="w-full overflow-hidden">
         {chartToolbar}
-        <div className="w-full" style={{ height }}>
+        <div className="w-full" style={{ height: Math.max(160, height - 72) }}>
           <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
+          <PieChart margin={{ top: 4, right: 4, bottom: 4, left: 4 }}>
             {showTooltip && (
               <Tooltip
                 contentStyle={{
@@ -202,24 +210,27 @@ export function MetricChart({
                 }}
                 labelStyle={{ color: "#C6D2EC", fontSize: 12, fontFamily: "var(--font-jetbrains-mono), JetBrains Mono, monospace" }}
                 itemStyle={{ fontSize: 13, fontWeight: 500 }}
-                formatter={(value) => [typeof value === "number" ? value.toLocaleString() : String(value ?? ""), ""]}
+                formatter={(value, _name, item) => {
+                  const numeric = typeof value === "number" ? value : Number(value ?? 0);
+                  const percent = pieTotal > 0 ? Math.round((numeric / pieTotal) * 100) : 0;
+                  const label = String((item as { payload?: { name?: string } })?.payload?.name ?? "");
+                  return [`${numeric.toLocaleString()} (${percent}%)`, label];
+                }}
               />
             )}
-            {showLegend || true ? <Legend wrapperStyle={{ paddingTop: 12, fontSize: 12 }} /> : null}
             <Pie
-              data={pieChartData}
+              data={chartData}
               cx="50%"
-              cy="48%"
-              innerRadius={62}
-              outerRadius={96}
+              cy="50%"
+              innerRadius="52%"
+              outerRadius="78%"
               paddingAngle={3}
               cornerRadius={6}
               dataKey="value"
               nameKey="name"
               stroke="none"
-              // Show labels with name and value
-              label={({ name, value, percent }) => `${name}: ${typeof value === "number" ? value.toLocaleString() : value} ${percent ? `(${(percent * 100).toFixed(0)}%)` : ""}`}
-              labelLine={{ stroke: "#56657F" }}
+              label={false}
+              labelLine={false}
               onClick={(entry) => {
                 if (onDataPointClick && entry) {
                   const raw = (entry as unknown as { payload?: Record<string, unknown> })?.payload ?? entry;
@@ -228,23 +239,40 @@ export function MetricChart({
               }}
               cursor={onDataPointClick ? "pointer" : "default"}
             >
-              {pieChartData.map((_, index) => (
-                <Cell key={`cell-${index}`} fill={baseColor} />
-              ))}
+              {chartData.map((entry, index) => {
+                const isDimmed = Boolean(selectedValue && entry.name !== selectedValue);
+                return (
+                  <Cell
+                    key={`cell-${index}`}
+                    fill={colors[index % colors.length]}
+                    fillOpacity={isDimmed ? 0.35 : 1}
+                  />
+                );
+              })}
             </Pie>
             {children}
           </PieChart>
         </ResponsiveContainer>
         </div>
+        {pieLegend}
       </div>
     );
   }
 
   const ChartComponent = type === "bar" ? BarChart : type === "area" ? AreaChart : LineChart;
   const isSingleBar = type === "bar" && yKeys.length === 1;
-  const hasLongCategoryLabels =
-    chartData.length >= 5 &&
-    chartData.some((item) => String(item[xKey as keyof typeof item] ?? "").length > 8);
+  const categoryLabels = chartData.map((item) => String(item[xKey as keyof typeof item] ?? ""));
+  const longestCategory = categoryLabels.reduce((max, label) => Math.max(max, label.length), 0);
+  const crowdedCategories = categoryLabels.length > 6;
+  const hasLongCategoryLabels = longestCategory > 10 || (crowdedCategories && longestCategory > 6);
+  const wrapTick = (value: string | number) => {
+    const text = String(value);
+    if (text.length <= 12) return text;
+    const midpoint = Math.ceil(text.length / 2);
+    const splitAt = text.lastIndexOf(" ", midpoint);
+    const index = splitAt > 3 ? splitAt : midpoint;
+    return [text.slice(0, index).trim(), text.slice(index).trim()];
+  };
 
   return (
     <div className="w-full">
@@ -283,10 +311,10 @@ export function MetricChart({
             }
           }}
           margin={{
-            top: 10,
-            right: showLegend ? 10 : 24,
-            left: hasLongCategoryLabels ? 16 : 0,
-            bottom: hasLongCategoryLabels ? 8 : 0,
+            top: 18,
+            right: showLegend ? 16 : 12,
+            left: 4,
+            bottom: hasLongCategoryLabels ? 18 : 4,
           }}
         >
           <defs>
@@ -304,19 +332,21 @@ export function MetricChart({
           <XAxis
             dataKey={xKey}
             interval={0}
-            angle={hasLongCategoryLabels ? -28 : 0}
-            textAnchor={hasLongCategoryLabels ? "end" : "middle"}
-            height={hasLongCategoryLabels ? 72 : 30}
-            tickMargin={hasLongCategoryLabels ? 6 : 4}
+            angle={0}
+            textAnchor="middle"
+            height={hasLongCategoryLabels ? 52 : 32}
+            tickMargin={8}
+            tickFormatter={wrapTick}
             tick={{
               fill: "#56657F",
-              fontSize: hasLongCategoryLabels ? 11 : 12,
+              fontSize: crowdedCategories ? 10 : 12,
               fontFamily: "var(--font-inter), Inter, sans-serif",
             }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
+            width={42}
             tick={{ fill: "#56657F", fontSize: 12, fontFamily: "var(--font-inter), Inter, sans-serif" }}
             axisLine={false}
             tickLine={false}
@@ -355,6 +385,15 @@ export function MetricChart({
                   radius={[8, 8, 0, 0]}
                   maxBarSize={48}
                   cursor={cursorStyle}
+                  label={isSingleBar ? {
+                    position: "top",
+                    fill: "#56657F",
+                    fontSize: 11,
+                    formatter: (value: unknown) => {
+                      const numeric = Number(value ?? 0);
+                      return numeric >= 1000 ? `${(numeric / 1000).toFixed(1)}k` : String(numeric);
+                    },
+                  } : false}
                 >
                   {isSingleBar &&
                     chartData.map((entry, cellIndex) => {

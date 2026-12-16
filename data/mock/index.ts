@@ -284,3 +284,85 @@ export const mockEnrollments: Enrollment[] = [
 export const mockGrades: Grade[] = [
   { id: 'g1', enrollmentId: 'e1', assignmentScores: [{ assignmentId: 'a1', assignmentName: 'Assignment 1', maxScore: 100, obtainedScore: 88, weight: 0.15 }, { assignmentId: 'a2', assignmentName: 'Assignment 2', maxScore: 100, obtainedScore: 92, weight: 0.15 }, { assignmentId: 'a3', assignmentName: 'Project', maxScore: 100, obtainedScore: 85, weight: 0.20 }], midtermScore: 78, finalScore: 82, totalScore: 84.5, letterGrade: 'A-', gradePoints: 3.67, submittedAt: '2024-12-20T00:00:00Z', submittedBy: 'f1' },
 ];
+
+export const enrollmentForecast: ChartDataPoint[] = [
+  { period: "Q1 2025", low: 12900, projected: 13200, high: 13500 },
+  { period: "Q2 2025", low: 13250, projected: 13650, high: 14100 },
+  { period: "Q3 2025", low: 13600, projected: 14150, high: 14750 },
+  { period: "Q4 2025", low: 13900, projected: 14600, high: 15300 },
+];
+
+export const actualVsTargetEnrollment: ChartDataPoint[] = [
+  { dept: "Engineering", actual: 3200, target: 3100 },
+  { dept: "Comp. Science", actual: 2800, target: 2650 },
+  { dept: "Business", actual: 2100, target: 2150 },
+  { dept: "Medicine", actual: 1800, target: 1750 },
+  { dept: "Pharmacy", actual: 950, target: 1000 },
+  { dept: "Arts", actual: 1200, target: 1450 },
+];
+
+export const retentionByCampus: ChartDataPoint[] = [
+  { campus: "Islamabad", retention: 94.2 },
+  { campus: "Lahore", retention: 92.8 },
+  { campus: "Faisalabad", retention: 90.5 },
+  { campus: "Rawalpindi", retention: 91.4 },
+  { campus: "Karachi", retention: 88.9 },
+];
+
+export const graduationByDepartment: ChartDataPoint[] = [
+  { dept: "Medicine", rate: 95.4 },
+  { dept: "Comp. Science", rate: 91.2 },
+  { dept: "Pharmacy", rate: 89.6 },
+  { dept: "Engineering", rate: 88.1 },
+  { dept: "Business", rate: 84.5 },
+  { dept: "Arts", rate: 79.8 },
+];
+
+export interface NeedsAttentionItem {
+  id: string;
+  department: string;
+  issue: string;
+  metric: string;
+  action: string;
+  severity: "act" | "watch";
+  href: string;
+}
+
+export const needsAttentionItems: NeedsAttentionItem[] = [
+  {
+    id: "na-1",
+    department: "Arts",
+    issue: "Enrollment at 58% capacity (250 students below target)",
+    metric: "58% cap",
+    action: "Launch Fall admissions outreach",
+    severity: "act",
+    href: "/dashboard/admin/departments",
+  },
+  {
+    id: "na-2",
+    department: "Medicine",
+    issue: "Lab capacity at 92% — approaching maximum threshold",
+    metric: "92% cap",
+    action: "Schedule 2 additional lab sections",
+    severity: "watch",
+    href: "/dashboard/department/medicine",
+  },
+  {
+    id: "na-3",
+    department: "Karachi",
+    issue: "Campus retention at 88.9% (1.1% below 90% target)",
+    metric: "88.9% ret",
+    action: "Review first-year advising",
+    severity: "watch",
+    href: "/dashboard/analytics",
+  },
+  {
+    id: "na-4",
+    department: "Pharmacy",
+    issue: "Enrollment 50 students below target (950 vs 1,000)",
+    metric: "-50 seats",
+    action: "Open transfer intake window",
+    severity: "watch",
+    href: "/dashboard/department/pharmacy",
+  },
+];

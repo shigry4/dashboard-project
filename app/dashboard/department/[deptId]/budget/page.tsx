@@ -16,9 +16,39 @@ export default function DepartmentBudgetPage() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-3">
-        <KPICard label="Annual Budget" value="PKR 45M" change="+8%" trend="up" periodLabel="vs FY 2023–24" target="Approved" status="on_track" />
-        <KPICard label="Utilized YTD" value="78%" change="+5%" trend="up" periodLabel="vs Q3 FY24" target="Target: ≤ 85%" status="on_track" />
-        <KPICard label="Active Grants" value="PKR 12.5M" change="+2.1M" trend="up" periodLabel="vs last year" target="Target: 10M" status="on_track" />
+        <KPICard
+          label="Annual Budget"
+          value="PKR 45M"
+          change="+8%"
+          trend="up"
+          formula="Total approved operating and lab budget for FY 2024–25."
+          periodLabel="vs FY 2023–24"
+          source="Finance & Grants ERP"
+          target="Approved"
+          status="on_track"
+        />
+        <KPICard
+          label="Utilized YTD"
+          value="78%"
+          change="+5%"
+          trend="up"
+          formula="Spent + committed funds divided by annual department allocation."
+          periodLabel="vs Q3 FY24"
+          source="Finance & Grants ERP"
+          target="Target: ≤ 85%"
+          status="on_track"
+        />
+        <KPICard
+          label="Active Grants"
+          value="PKR 12.5M"
+          change="+2.1M"
+          trend="up"
+          formula="Sum of active external research grants awarded to department faculty."
+          periodLabel="vs last year"
+          source="ORIC Research Portal"
+          target="Target: 10M"
+          status="on_track"
+        />
       </div>
 
       <Card>

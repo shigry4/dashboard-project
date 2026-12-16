@@ -9,9 +9,39 @@ export default function AnalyticsPerformancePage() {
   return (
     <div className="space-y-6">
       <div className="grid gap-4 md:grid-cols-3">
-        <KPICard label="University Avg GPA" value="3.46" change="+0.08" trend="up" periodLabel="vs Spring 2024" target="Target: ≥ 3.30" status="on_track" />
-        <KPICard label="Overall Pass Rate" value="92.4%" change="+1.5%" trend="up" periodLabel="vs Spring 2024" target="Target: ≥ 90%" status="on_track" />
-        <KPICard label="Graduation Rate" value="87.4%" change="+1.2%" trend="up" periodLabel="vs 2023 cohort" target="Target: ≥ 85%" status="on_track" />
+        <KPICard
+          label="University Avg GPA"
+          value="3.46"
+          change="+0.08"
+          trend="up"
+          formula="Mean cumulative GPA across all active degree-seeking students."
+          periodLabel="vs Spring 2024"
+          source="Controller of Examinations"
+          target="Target: ≥ 3.30"
+          status="on_track"
+        />
+        <KPICard
+          label="Overall Pass Rate"
+          value="92.4%"
+          change="+1.5%"
+          trend="up"
+          formula="Passed course enrollments divided by total graded enrollments × 100%."
+          periodLabel="vs Spring 2024"
+          source="Controller of Examinations"
+          target="Target: ≥ 90%"
+          status="on_track"
+        />
+        <KPICard
+          label="Graduation Rate"
+          value="87.4%"
+          change="+1.2%"
+          trend="up"
+          formula="Students graduating on time divided by entering cohort size."
+          periodLabel="vs 2023 cohort"
+          source="Institutional Research"
+          target="Target: ≥ 85%"
+          status="on_track"
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

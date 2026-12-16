@@ -17,6 +17,8 @@ import {
   mockActivity,
   campusDistribution,
   mockDepartments,
+  TOTAL_STUDENTS,
+  TOTAL_FACULTY,
 } from "@/data/mock";
 import { Navbar } from "@/components/shared/layout/Navbar";
 
@@ -36,7 +38,7 @@ const dashboardOptions = [
       </svg>
     ),
     color: "primary" as const,
-    stats: ["12,847 Students", "892 Faculty", "14 Departments"],
+    stats: [`${TOTAL_STUDENTS.toLocaleString()} Students`, `${TOTAL_FACULTY.toLocaleString()} Faculty`, `${mockDepartments.length} Departments`],
   },
   {
     key: "faculty" as const,
@@ -296,9 +298,9 @@ export default function Home() {
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6 border-t border-[#DFE8F8] dark:border-[#334155]">
                   {[
-                    { value: "12,847", label: "Students" },
-                    { value: "892", label: "Faculty" },
-                    { value: "14", label: "Departments" },
+                    { value: TOTAL_STUDENTS.toLocaleString(), label: "Students" },
+                    { value: TOTAL_FACULTY.toLocaleString(), label: "Faculty" },
+                    { value: String(mockDepartments.length), label: "Departments" },
                     { value: "5", label: "Campuses" },
                   ].map((stat) => (
                     <div key={stat.label}>
@@ -369,7 +371,7 @@ export default function Home() {
                       <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#C6D2EC]">Graduation</p>
                     </div>
                     <div className="p-2.5 rounded-xl bg-white/6">
-                      <p className="font-display text-lg font-bold text-[#02BF8F]">1:14</p>
+                      <p className="font-display text-lg font-bold text-[#02BF8F]">1:{Math.round(TOTAL_STUDENTS / TOTAL_FACULTY)}</p>
                       <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#C6D2EC]">Faculty Ratio</p>
                     </div>
                   </div>

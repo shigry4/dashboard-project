@@ -4,12 +4,15 @@ import { Card, CardHeader, CardTitle, CardContent } from "@/components/shared/ui
 import { KPICard } from "@/components/shared/ui/KPICard";
 import { MetricChart } from "@/components/shared/charts/MetricChart";
 import { DataAsOf } from "@/components/shared/ui/DataAsOf";
+import { StoryFlow, facultyStorySteps } from "@/components/shared/ui/StoryFlow";
 import { facultyKPIs, courseEnrollment, gradeDistribution } from "@/data/mock";
 
 export default function FacultyDashboard() {
   return (
     <div className="space-y-6">
       <DataAsOf date="2024-12-15" className="mb-4" />
+
+      <StoryFlow steps={facultyStorySteps} variant="timeline" className="mb-6" />
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {facultyKPIs.map((kpi, index) => (

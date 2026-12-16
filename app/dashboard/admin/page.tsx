@@ -8,12 +8,18 @@ import { MetricChart } from "@/components/shared/charts/MetricChart";
 import { ExecutiveBrief } from "@/components/admin/ExecutiveBrief";
 import { GlobalFiltersBar, GlobalFocusFilter } from "@/components/admin/GlobalFiltersBar";
 import { DataAsOf } from "@/components/shared/ui/DataAsOf";
+import { StoryFlow, adminStorySteps } from "@/components/shared/ui/StoryFlow";
 import {
   adminKPIs,
   campusDistribution,
   enrollmentTrends,
   facultyDistribution,
-  mockActivity,
+  enrollmentForecast,
+  actualVsTargetEnrollment,
+  needsAttentionItems,
+  TOTAL_STUDENTS,
+  TOTAL_FACULTY,
+  MASTER_DEPARTMENTS,
 } from "@/data/mock";
 
 const DEPARTMENT_ROUTE_MAP: Record<string, string> = {
@@ -26,10 +32,6 @@ const DEPARTMENT_ROUTE_MAP: Record<string, string> = {
 
 const ALL_DEPARTMENTS = facultyDistribution.map((d) => String(d.department));
 const ALL_CAMPUSES = campusDistribution.map((c) => String(c.campus));
-const TOTAL_FACULTY = facultyDistribution.reduce(
-  (sum, item) => sum + Number(item.faculty || 0),
-  0
-);
 const TOTAL_CAMPUS_STUDENTS = campusDistribution.reduce(
   (sum, item) => sum + Number(item.students || 0),
   0
@@ -71,11 +73,11 @@ export default function AdminDashboard() {
   const combinedRatio = campusRatio * deptRatio;
 
   const filteredKPIs = useMemo(() => {
-    const baseStudents = 12847;
-    const baseFaculty = 892;
+    const baseStudents = TOTAL_STUDENTS;
+    const baseFaculty = TOTAL_FACULTY;
     const studentsVal = Math.max(40, Math.round(baseStudents * combinedRatio));
     const facultyVal = Math.max(5, Math.round(baseFaculty * combinedRatio));
-    const deptCount = selectedDept ? 1 : 14;
+    const deptCount = selectedDept ? 1 : MASTER_DEPARTMENTS.length;
     const campusCount = selectedCampuses.length > 0 ? selectedCampuses.length : 5;
 
     const allCards = [
@@ -110,19 +112,38 @@ export default function AdminDashboard() {
     }));
   }, [campusRatio, selectedDept]);
 
-  const displayedActivity = useMemo(() => {
-    return mockActivity.filter((item) => {
-      const matchesDept =
-        !selectedDept ||
+  const displayedNeedsAttention = useMemo(() => {
+    if (!selectedDept) return needsAttentionItems;
+    return needsAttentionItems.filter(
+      (item) =>
         item.department.toLowerCase().includes(selectedDept.toLowerCase()) ||
-        selectedDept.toLowerCase().includes(item.department.toLowerCase());
-      const matchesFocus =
-        focus === "all" ||
-        (focus === "active_faculty" && (item.type === "faculty" || item.type === "course")) ||
-        (focus === "active_students" && (item.type === "enrollment" || item.type === "grade"));
-      return matchesDept && matchesFocus;
-    });
-  }, [focus, selectedDept]);
+        selectedDept.toLowerCase().includes(item.department.toLowerCase())
+    );
+  }, [selectedDept]);
+
+  const displayedForecast = useMemo(() => {
+    if (combinedRatio === 1) return enrollmentForecast;
+    return enrollmentForecast.map((point) => ({
+      ...point,
+      low: Math.max(20, Math.round(Number(point.low) * combinedRatio)),
+      projected: Math.max(25, Math.round(Number(point.projected) * combinedRatio)),
+      high: Math.max(30, Math.round(Number(point.high) * combinedRatio)),
+    }));
+  }, [combinedRatio]);
+
+  const displayedActualVsTarget = useMemo(() => {
+    const base = selectedDept
+      ? actualVsTargetEnrollment.filter((d) =>
+          String(d.dept).toLowerCase().includes(selectedDept.toLowerCase().slice(0, 4))
+        )
+      : actualVsTargetEnrollment;
+    if (campusRatio === 1) return base;
+    return base.map((d) => ({
+      ...d,
+      actual: Math.max(20, Math.round(Number(d.actual) * campusRatio)),
+      target: Math.max(20, Math.round(Number(d.target) * campusRatio)),
+    }));
+  }, [campusRatio, selectedDept]);
 
   const deptDetailHref = selectedDept ? DEPARTMENT_ROUTE_MAP[selectedDept] : undefined;
 
@@ -143,6 +164,8 @@ export default function AdminDashboard() {
       <ExecutiveBrief />
 
       <DataAsOf date="2024-12-15" className="mb-4" />
+
+      <StoryFlow steps={adminStorySteps} variant="timeline" className="mb-6" />
 
       <GlobalFiltersBar
         focus={focus}
@@ -298,49 +321,116 @@ export default function AdminDashboard() {
         </Link>
       </div>
 
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>2025 Enrollment Forecast (Projected &amp; Range)</CardTitle>
+            <p className="text-xs text-[#56657F] dark:text-[#94A3B8] mt-0.5">
+              Low, projected, and high enrollment range for the next 4 quarters
+            </p>
+          </CardHeader>
+          <CardContent>
+            <MetricChart
+              data={displayedForecast}
+              xKey="period"
+              yKeys={["low", "projected", "high"]}
+              type="area"
+              height={280}
+              colors={["#94A3B8", "#0C54CD", "#02BF8F"]}
+              formulaDescription="Projects quarterly enrollment using current admissions velocity and retention."
+              formula="Projected = Prior Quarter × (1 + Growth Rate)"
+            />
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Engineering and CS exceed enrollment targets</CardTitle>
+            <p className="text-xs text-[#56657F] dark:text-[#94A3B8] mt-0.5">
+              Actual vs target enrollment by department
+            </p>
+          </CardHeader>
+          <CardContent>
+            <MetricChart
+              data={displayedActualVsTarget}
+              xKey="dept"
+              yKeys={["actual", "target"]}
+              type="bar"
+              height={280}
+              colors={["#0C54CD", "#94A3B8"]}
+              formulaDescription="Compares current active enrollment against each department's annual target."
+              formula="Variance = Actual Enrolled − Target Seats"
+            />
+          </CardContent>
+        </Card>
+      </div>
+
       <Card>
         <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-          <CardTitle>
-            {selectedDept ? `Recent Activity — ${selectedDept}` : "Recent Activity"}
-          </CardTitle>
+          <div>
+            <CardTitle>
+              {selectedDept ? `Needs Attention — ${selectedDept}` : "Needs Attention"}
+            </CardTitle>
+            <p className="text-xs text-[#56657F] dark:text-[#94A3B8] mt-0.5">
+              Priority items requiring action or monitoring
+            </p>
+          </div>
           {selectedDept && (
             <button
               type="button"
               onClick={() => setSelectedDept(null)}
               className="text-xs font-semibold text-[#0C54CD] dark:text-[#38BDF8] hover:underline"
             >
-              Show all departments
+              Show all items
             </button>
           )}
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="text-left font-mono text-xs uppercase tracking-[0.08em] text-[#56657F] dark:text-[#94A3B8] border-b border-[#DFE8F8] dark:border-[#334155]">
-                  <th className="pb-3 font-medium">Action</th>
-                  <th className="pb-3 font-medium">User</th>
-                  <th className="pb-3 font-medium">Department</th>
-                  <th className="pb-3 font-medium text-right">Time</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#DFE8F8] dark:divide-[#334155]">
-                {displayedActivity.map((activity) => (
-                  <tr key={activity.id} className="hover:bg-[#F3F7FF] dark:hover:bg-[#0F172A]/60 transition-colors">
-                    <td className="py-3 text-sm font-medium text-[#0A1B3D] dark:text-white">{activity.action}</td>
-                    <td className="py-3 text-sm text-[#56657F] dark:text-[#CBD5E1]">{activity.user}</td>
-                    <td className="py-3 text-sm text-[#56657F] dark:text-[#CBD5E1]">{activity.department}</td>
-                    <td className="py-3 font-mono text-xs text-[#64748B] dark:text-[#94A3B8] text-right">{activity.time}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {displayedActivity.length === 0 && (
-              <p className="py-6 text-center text-sm text-[#56657F] dark:text-[#94A3B8]">
-                No recent activity recorded for the active filters.
-              </p>
-            )}
+          <div className="divide-y divide-[#DFE8F8] dark:divide-[#334155]">
+            {displayedNeedsAttention.map((item) => (
+              <div
+                key={item.id}
+                className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="flex items-start gap-3">
+                  <span
+                    className={`mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-mono text-[10px] uppercase tracking-[0.08em] font-semibold shrink-0 ${
+                      item.severity === "act"
+                        ? "bg-red-50 text-[#DC2626] border-red-200 dark:bg-red-900/30 dark:text-red-300 dark:border-red-800/50"
+                        : "bg-amber-50 text-[#D97706] border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800/50"
+                    }`}
+                  >
+                    {item.severity === "act" ? "Act" : "Watch"}
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-[#0A1B3D] dark:text-white">
+                      {item.department} — <span className="font-normal text-[#56657F] dark:text-[#CBD5E1]">{item.issue}</span>
+                    </p>
+                    <p className="text-xs text-[#56657F] dark:text-[#94A3B8] mt-0.5">
+                      Next step: {item.action}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="font-mono text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F3F7FF] dark:bg-[#0F172A] border border-[#DFE8F8] dark:border-[#334155] text-[#0A1B3D] dark:text-white">
+                    {item.metric}
+                  </span>
+                  <Link
+                    href={item.href}
+                    className="text-xs font-semibold text-[#0C54CD] dark:text-[#38BDF8] hover:underline"
+                  >
+                    Open →
+                  </Link>
+                </div>
+              </div>
+            ))}
           </div>
+          {displayedNeedsAttention.length === 0 && (
+            <p className="py-6 text-center text-sm text-[#56657F] dark:text-[#94A3B8]">
+              No attention items for {selectedDept}.
+            </p>
+          )}
         </CardContent>
       </Card>
     </div>
