@@ -163,7 +163,17 @@ export function MetricChart({
     </div>
   ) : null;
   // For pie charts, we need to transform data differently
-  const chartData = type === "pie"
+  interface PieDataPoint {
+    name: string;
+    value: number;
+    fill: string;
+  }
+
+  interface CartesianDataPoint extends Record<string, unknown> {
+    [key: string]: unknown;
+  }
+
+  const chartData: PieDataPoint[] | CartesianDataPoint[] = type === "pie"
     ? filteredData.map((item, idx) => ({
         name: String(item[xKey]),
         value: Number(item[yKeys[0]]),
@@ -179,7 +189,7 @@ export function MetricChart({
     const pieTotal = chartData.reduce((sum, item) => sum + Number(item.value || 0), 0);
     const pieLegend = (
       <ul className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-        {chartData.map((item, index) => {
+        {(chartData as unknown as PieDataPoint[]).map((item, index) => {
           const value = Number(item.value || 0);
           const percent = pieTotal > 0 ? Math.round((value / pieTotal) * 100) : 0;
           return (
@@ -271,7 +281,9 @@ export function MetricChart({
     const midpoint = Math.ceil(text.length / 2);
     const splitAt = text.lastIndexOf(" ", midpoint);
     const index = splitAt > 3 ? splitAt : midpoint;
-    return [text.slice(0, index).trim(), text.slice(index).trim()];
+    const firstLine = text.slice(0, index).trim();
+    const secondLine = text.slice(index).trim();
+    return `${firstLine}\n${secondLine}`;
   };
 
   return (
@@ -368,7 +380,10 @@ export function MetricChart({
               }}
               labelStyle={{ color: "#C6D2EC", fontSize: 12, fontFamily: "var(--font-jetbrains-mono), JetBrains Mono, monospace" }}
               itemStyle={{ fontSize: 13, fontWeight: 500 }}
-              formatter={(value) => [typeof value === "number" ? value.toLocaleString() : String(value ?? ""), ""]}
+              formatter={(value) => {
+                const str = typeof value === "number" ? value.toLocaleString() : String(value ?? "");
+                return String(str);
+              }}
             />
           )}
           {showLegend && <Legend wrapperStyle={{ paddingTop: 16, fontSize: 12 }} />}
